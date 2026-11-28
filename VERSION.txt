@@ -1,9 +1,9 @@
 name: hzp-amz-wb-6-5-1-advertising-direct-operation
-version: 2.3.0
+version: 2.4.0
 layout: rules + report templates + config schema (no products, no stores)
 products: none (user supplies own product folders; run scripts/bootstrap_local.py)
 release: single public channel (this repo); no second package
-spec: 651广告技能说明_改写版(74)
+spec: 651广告技能说明_改写版(75)
 architecture: ai架构思路 第22版
 exported: 2026-11-28
 license: 仅供学习参考

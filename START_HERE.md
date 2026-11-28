@@ -173,7 +173,7 @@ grep -c MISSING LOCAL_CONTEXT.md   # 期望输出 0
 | 想做的事 | 读哪里 |
 |---|---|
 | 看规则全貌 | `SKILL.md` |
-| 看指令清单与口径原文 | `references/651广告技能说明_改写版(74)_*.md` |
+| 看指令清单与口径原文 | `references/651广告技能说明_改写版(75)_*.md` |
 | 看广告层级架构（A~H/X 怎么分层） | `references/ai架构思路_第22版_*.md` |
 | 看事实层字段契约 | `templates/LOCAL_CONTEXT.template.md` |
 | 重算活动名 | `scripts/fix_campaign_names.py` |

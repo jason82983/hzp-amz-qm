@@ -22,7 +22,7 @@
       --profile 9000000000000016 --apply
 
   # 只改某几个活动
-  python scripts/fix_campaign_names.py ... --campaign-id 900000000000036
+  python scripts/fix_campaign_names.py ... --campaign-id 900000000000037
 
 参数
 ----
