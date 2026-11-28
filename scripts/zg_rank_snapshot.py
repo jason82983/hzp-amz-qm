@@ -3,7 +3,7 @@
 
 用法（推荐，自动落到产品统一竞品目录）：
     py zg_rank_snapshot.py --node 5658904011 --label "Mens Snow Boots" \
-        --product-root "E:/…/03_已上架产品/{Code} 示例靴类A" --ours B0MASK0016,B0MASK0027
+        --product-root "E:/…/03_已上架产品/{Code} 示例靴类A" --ours B0MASK0016,B0MASK0028
         → <Product Root>/09_广告日志/05 竞品数据/01 类目榜单/Mens Snow Boots_5658904011/20261103_美东1102晚/
 
 显式指定目录（调试 / 迁移旧快照时用）：
