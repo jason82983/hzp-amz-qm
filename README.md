@@ -48,7 +48,7 @@ grep -c MISSING LOCAL_CONTEXT.md
 SKILL.md                        指令定义、执行口径、硬规则、待决表
 references/
   651广告技能说明_改写版(76)_*.md   现行规格原件（指令措辞的权威来源）
-  ai架构思路_第22版_*.md            现行广告层级架构
+  ai架构思路_第23版_*.md            现行广告层级架构
 scripts/
   bootstrap_local.py            私有事实层生成器
   fix_campaign_names.py         活动名派生段重算引擎
