@@ -103,7 +103,7 @@ def _retryable(err):
 
 def action(tool_id, params, retries=6):
     """调用 action；遇领星 429（该工具并发达上限）/ 502 / 503 走指数退避重试。
-    2026-11-03 B3 指令 25 实测：逐日循环时偶发 429，退避后恢复正常。"""
+    2026-11-03 PRD-08 指令 25 实测：逐日循环时偶发 429，退避后恢复正常。"""
     last = None
     for i in range(retries):
         try:

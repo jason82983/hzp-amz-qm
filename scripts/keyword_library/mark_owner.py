@@ -35,7 +35,7 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--out", help="另存为新文件（原库被占用时用）；命名须沿用同一版本号，"
-                                  "如 6A1_V001_初始词库_含A01-A07归属_20261102_134100_副本_<时间戳>.xlsx")
+                                  "如 PRD-03_V001_初始词库_含A01-A07归属_20261102_134100_副本_<时间戳>.xlsx")
     a = ap.parse_args()
 
     mp = json.loads(a.map)

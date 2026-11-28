@@ -16,7 +16,7 @@
    防止它与 ① 同窗口被当成两份搜索词层数据相加（双计）。
 
 用法：
-  python ai_query_csv.py --root "E:/…/C3 雪地靴03" --code C3 --window 20261019-20261101 --version V002
+  python ai_query_csv.py --root "E:/…/PRD-06 雪地靴03" --code PRD-06 --window 20261019-20261101 --version V002
   # 可选：--target-acos 30 --breakeven-acos 36（缺省从产品卡读）
 """
 import argparse
@@ -92,8 +92,8 @@ def load_daily(day_path):
     """返回 {query: {'last_order': 'YYYY-MM-DD', 'o7': n}}，窗口最后 7 天为近 7 天。
 
     兼容 `_raw` 的两种历史结构（各产品指令 20 实现版本不同）：
-      A) dict{date: {query: {orders:…}}}   → 可算逐词「最后出单日 / 近7天订单」（C3）
-      B) list[{date, imp, clk, ord, …}]    → 只有日级汇总、无逐词，返回空（C2 旧实现）
+      A) dict{date: {query: {orders:…}}}   → 可算逐词「最后出单日 / 近7天订单」（PRD-06）
+      B) list[{date, imp, clk, ord, …}]    → 只有日级汇总、无逐词，返回空（PRD-01 旧实现）
     结构 B 下 AI 表的这两列留空，属数据源限制，不是脚本错误。
     """
     if not day_path or not os.path.isfile(day_path):
@@ -173,7 +173,7 @@ def fmt_date(d):
 
 def main():
     ap = argparse.ArgumentParser(description='生成指令 20 的 AI 查询版 CSV')
-    ap.add_argument('--root', required=True, help='Product Root，如 E:/…/C3 雪地靴03')
+    ap.add_argument('--root', required=True, help='Product Root，如 E:/…/PRD-06 雪地靴03')
     ap.add_argument('--code', required=True)
     ap.add_argument('--window', required=True, help='YYYYMMDD-YYYYMMDD')
     ap.add_argument('--version', required=True, help='V001/V002…')

@@ -7,9 +7,9 @@
 - ``dbo.PickPwKRankLog``  历史快照，按 ``PwId`` 关联 ``PickPwKView.Id``，按 ``RecordDate`` 逐日存一份。
 
 用法：
-    python rank_monitor.py --product-code C2                    # 终端文本报表
-    python rank_monitor.py --product-code C2 --html             # 另出 HTML 并归档
-    python rank_monitor.py --product-code C2 --baseline-date 2026-10-18 --min-delta 10
+    python rank_monitor.py --product-code PRD-01                    # 终端文本报表
+    python rank_monitor.py --product-code PRD-01 --html             # 另出 HTML 并归档
+    python rank_monitor.py --product-code PRD-01 --baseline-date 2026-10-18 --min-delta 10
 
 口径要点（写进 SKILL 指令 27，不得擅改）：
 1. 「前进/后退」= 基准快照排名 − 当前排名，正数为前进（名次数值变小）。基准默认取**最早有快照的那一天**，
@@ -36,15 +36,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import naming  # noqa: E402
 
-CONFIG_PATH = Path(r"E:/【产品目录根】/01_公共资料/03_系统配置/sql-server-erp-connection.json")
-PRODUCT_BASE = Path(r"E:/【产品目录根】")
+CONFIG_PATH = Path(r"{PRODUCT_ROOT}/01_公共资料/03_系统配置/sql-server-erp-connection.json")
+PRODUCT_BASE = Path(r"{PRODUCT_ROOT}")
 PRODUCT_ROOTS = ("03_已上架产品", "00_OtherSPro")
 REPORT_SUBDIR = Path("06_SKILL分析报告") / "6-5-1_广告直操运营"
 DATA_SUBDIR = "数据源"
 INSTRUCTION = 27
 MARKET = "US"
 
-# 宽楦视野分组：命中任一关键词即归入 wide 系（与 C2 产品定位一致，可用 --bucket 覆盖）
+# 宽楦视野分组：命中任一关键词即归入 wide 系（与 PRD-01 产品定位一致，可用 --bucket 覆盖）
 DEFAULT_BUCKET = "wide,toe box,2e,4e,extra wide"
 
 
@@ -175,7 +175,7 @@ def baseline_asof(history: list[dict], baseline: str) -> dict:
 def per_word_bounds(history: list[dict]) -> tuple[dict, dict]:
     """每词的首末有效排名（默认口径）。
 
-    ``RankLog`` 每天只抓有排名的一部分词（C2 实测 13 天 6,004 行 / 约 462 词/天，而 View 有 980 词有排名），
+    ``RankLog`` 每天只抓有排名的一部分词（PRD-01 实测 13 天 6,004 行 / 约 462 词/天，而 View 有 980 词有排名），
     因此「某天没出现在快照里」≠「当天没有排名」。用固定某日做基准会产生大量假的「新进榜」，
     所以默认改为：每个词取自己最早与最新一条有效记录的排名做对比，样本起点不同但不受覆盖缺失影响。
     """
@@ -588,7 +588,7 @@ def render_html(code: str, pro_id: int, stats: dict, snap_meta: dict, log_meta: 
         ("<strong>基准口径：</strong>「前进/后退」= 基准排名 − 当前排名（正数为前进）。本次基准 = "
          + esc(str(stats["baseline"]))
          + ("，为<strong>每个词自己的首个有效快照日</strong>——ERP 每天只抓有排名的一部分词"
-            "（C2 实测约 462 词/天，而当前有排名 980 词），若固定某一天做基准，"
+            "（PRD-01 实测约 462 词/天，而当前有排名 980 词），若固定某一天做基准，"
             "没被当天抓到的词会被误算成「新进榜」。样本起点不同，横向比较看方向不看绝对值。"
             if stats["baseline_mode"] == "per_word_first" else
             "，为<strong>用户指定基准日</strong>的 as-of 快照（该日及之前最后一条有效记录）；"

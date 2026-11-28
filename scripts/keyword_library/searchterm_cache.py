@@ -8,16 +8,16 @@
   同目录 `历史文件/`，根部只留最新一版（与「同层只留一份防双计」一致）。
 
 本文件是「采集目录搜索词 CSV」这一命名族的**唯一实现**（`scripts/naming.py` 只管报告类产物，
-其正则要求文件名里带指令号与 `_YYYYMMDD_HHMMSS`，套不到 `C2_V002_搜索词_14天_20261019-20261101.csv`
+其正则要求文件名里带指令号与 `_YYYYMMDD_HHMMSS`，套不到 `PRD-01_V002_搜索词_14天_20261019-20261101.csv`
 这种命名）。禁止在别处再写一套匹配/移动逻辑。
 
 用法::
 
     # 判定能否复用（退出码 0=可复用 1=需重新采集）
-    python searchterm_cache.py check --root "E:/.../C2 宽头雪地靴" --code C2 --days 14 --max-age 3
+    python searchterm_cache.py check --root "E:/.../PRD-01 示例靴类A" --code PRD-01 --days 14 --max-age 3
 
     # 新采集落地后归档旧版（先 --dry-run 看会动谁）
-    python searchterm_cache.py archive --root "E:/.../C2 宽头雪地靴" --code C2 --dry-run
+    python searchterm_cache.py archive --root "E:/.../PRD-01 示例靴类A" --code PRD-01 --dry-run
 """
 from __future__ import annotations
 

@@ -188,7 +188,7 @@ def render(d: dict) -> str:
 
     # 第二节标题随状态切换：全下齐后不该再写「要下载的」（2026-11-03 用户定「两份报告」后）
     _picks = d.get("picks", [])
-    # 表现列周期标签：默认 14 天（历史口径），C3 首跑因只有 30 天词级数据而传 meta.perf_label="30天"
+    # 表现列周期标签：默认 14 天（历史口径），PRD-06 首跑因只有 30 天词级数据而传 meta.perf_label="30天"
     perf_lab = m.get("perf_label", "14天")
     _done = _picks and all(p.get("status") == "已下载" for p in _picks)
     sec2_title = "已下载的" if _done else "要下载的"

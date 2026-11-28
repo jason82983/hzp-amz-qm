@@ -8,7 +8,7 @@
 用法：
     python erp_check.py                        # 只测连接与库表
     python erp_check.py --pro-id 6826          # 顺带查这个 ERP 产品编号的词数与前 3 个词的排名
-    python erp_check.py --product-code A6      # 从产品档案里解析 ProId 再查
+    python erp_check.py --product-code PRD-07      # 从产品档案里解析 ProId 再查
 
 退出码：0 全通 / 1 配置缺失 / 2 驱动或 pyodbc 缺失 / 3 连不上 / 4 查不到数据
 """
@@ -23,7 +23,7 @@ import sys
 import time
 
 CONFIG_REL = os.path.join("01_公共资料", "03_系统配置", "sql-server-erp-connection.json")
-ROOTS = [r"E:\【产品目录根】", r"E:\【产品目录根】"]  # 正式 / 其它产品同根
+ROOTS = [r"{PRODUCT_ROOT}", r"{PRODUCT_ROOT}"]  # 正式 / 其它产品同根
 PWD_ENV = "ERP_SQLSERVER_PASSWORD"
 
 
@@ -88,7 +88,7 @@ def main() -> int:
     head("1/5 连接配置")
     cfg_path = find_config(a.config)
     if not cfg_path:
-        bad("找不到连接配置", r"把 sql-server-erp-connection.json 放到 E:\【产品目录根】\01_公共资料\03_系统配置\ 下")
+        bad("找不到连接配置", r"把 sql-server-erp-connection.json 放到 {PRODUCT_ROOT}\01_公共资料\03_系统配置\ 下")
         return 1
     cfg = json.loads(open(cfg_path, encoding="utf-8").read())
     ok("配置文件 %s" % cfg_path)

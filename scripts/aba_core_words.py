@@ -25,8 +25,8 @@ import re
 import sys
 from pathlib import Path
 
-CONFIG_PATH = Path(r"E:/【产品目录根】/01_公共资料/03_系统配置/sql-server-erp-connection.json")
-PRODUCT_ROOTS = [Path(r"E:/【产品目录根】/03_已上架产品"), Path(r"E:/【产品目录根】/00_OtherSPro")]
+CONFIG_PATH = Path(r"{PRODUCT_ROOT}/01_公共资料/03_系统配置/sql-server-erp-connection.json")
+PRODUCT_ROOTS = [Path(r"{PRODUCT_ROOT}/03_已上架产品"), Path(r"{PRODUCT_ROOT}/00_OtherSPro")]
 ABA_SUBDIR = Path("09_广告日志/01 词库管理/词aba排名-历年走势")
 
 # 排除：性别/年龄不对口
@@ -88,7 +88,7 @@ def resolve_pro_id(root: Path, explicit: int | None) -> int:
 def load_pool(conn, pro_id: int) -> list[dict]:
     cur = conn.cursor()
     cur.execute(
-        """SELECT [Keyword],[SearchVolume30],[SearchVolumeDaily],[SearchGrowthRate30],
+        """SELECT [Keyword],[SearchVolume30],[SearchVolumeDaily],[MASKED-TOKEN-023],
                   [RankOra],[RankAdv],[IsMain],[IsLongTail],[Tags]
            FROM [Amazon].[dbo].[PickPwKView]
            WHERE [ProId] = ? AND [AmzSiteNo] = 1""",

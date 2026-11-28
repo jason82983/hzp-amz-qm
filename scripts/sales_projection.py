@@ -8,7 +8,7 @@ JSON 配置传进来，脚本只负责算与渲染，保证同一份配置任何
 
 用法
 ----
-    python sales_projection.py --config C2_sales.json            # 生成报告
+    python sales_projection.py --config PRD-01_sales.json            # 生成报告
     python sales_projection.py --config x.json --dry-run        # 只算不落盘
     python sales_projection.py --example > cfg.json             # 导出配置模板
     python sales_projection.py --config x.json --self-check     # 生成后跑检查（推荐）
@@ -160,7 +160,7 @@ class Model:
 
         self.bench_asin = b.get("asin", "")
         # 键一律 `YYYY-MM`：同一个月名在不同年份量差很大（如 10 月 184 vs 401），
-        # 只留月号会在跨年时取错年份——C2 实测把 2025-10 当成 2026-10，份额算成 0.459（真值 0.211）。
+        # 只留月号会在跨年时取错年份——PRD-01 实测把 2025-10 当成 2026-10，份额算成 0.459（真值 0.211）。
         self.monthly_raw = {str(k): float(v) for k, v in b["monthly"].items()}
         self.monthly = {self._month_of(k): float(v) for k, v in self.monthly_raw.items()}
         self.peak_month = int(b.get("peak_month") or

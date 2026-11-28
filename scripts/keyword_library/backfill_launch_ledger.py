@@ -65,7 +65,7 @@ def main():
 
     # 活动 → 去重词数（判「单词精准活动」用）
     camp_words = {}
-    # 活动 → 该活动下的匹配方式集合（2026-11-03 B3 首建新增）
+    # 活动 → 该活动下的匹配方式集合（2026-11-03 PRD-08 首建新增）
     camp_match = {}
     for r in ents:
         cname = r.get('campaign_name') or ''
@@ -106,8 +106,8 @@ def main():
         stat['启用' if live else '暂停'] = stat.get('启用' if live else '暂停', 0) + 1
 
     # ---- 精准归属：只认「单词活动」，同号冲突按 SP-A-0N-EX 优先，一组只留一词 ----
-    # A2 实测坑：旧位置活动 `A2.1.A-03-Top/Os`（skull chain）与新建
-    # `A2.1.SP-A-03-EX`（chain wallets for men）同号，两词都标 A-03 会破坏排他锁。
+    # PRD-04 实测坑：旧位置活动 `PRD-04.1.A-03-Top/Os`（skull chain）与新建
+    # `PRD-04.1.SP-A-03-EX`（chain wallets for men）同号，两词都标 A-03 会破坏排他锁。
     cand = {}            # 号 → [(优先分, 建投日, 词, 活动名)]
     for k, group in by.items():
         for c in group:
@@ -115,8 +115,8 @@ def main():
             m = OWNER_RE.search(cname)
             if not m or len(camp_words.get(cname, ())) != 1:
                 continue
-            # 2026-11-03 B3 首建修：B3 命名里 C-0N 是「广泛层」编号、B-0N 是「词组层」编号，
-            # 与精准归属序号同形。`B3.u.C-02-Pg-RA` 恰好只挂 1 个词，原规则会把广泛层
+            # 2026-11-03 PRD-08 首建修：PRD-08 命名里 C-0N 是「广泛层」编号、B-0N 是「词组层」编号，
+            # 与精准归属序号同形。`PRD-08.u.C-02-Pg-RA` 恰好只挂 1 个词，原规则会把广泛层
             # 误判成「单词精准活动」并锁死该词归属。补一道匹配方式闸：归属候选必须**全精准匹配**。
             if not camp_match.get(cname) or camp_match[cname] != {'exact'}:
                 continue

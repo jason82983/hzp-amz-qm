@@ -13,10 +13,10 @@
 用法
 ----
     # 1) 只出事实
-    python aba_trend_stats.py --product-code A3 --pro-id 52846 --out facts.json
+    python aba_trend_stats.py --product-code PRD-13 --pro-id 52846 --out facts.json
 
     # 2) 合并 AI 的叙述，出最终 JSON
-    python aba_trend_stats.py --product-code A3 --pro-id 52846 \
+    python aba_trend_stats.py --product-code PRD-13 --pro-id 52846 \
         --narrative narr.json --out trend.json
 
 narrative.json 必填键：``lead`` ``findings`` ``cadence`` ``rules`` ``caveats`` ``foot``
@@ -46,7 +46,7 @@ import sys
 from pathlib import Path
 
 PRODUCT_ROOTS = ("03_已上架产品", "00_OtherSPro")
-BASE = Path(r"E:/【产品目录根】")
+BASE = Path(r"{PRODUCT_ROOT}")
 ABA_SUBDIR = ("09_广告日志", "01 词库管理", "词aba排名-历年走势")
 
 # 预算节奏的标准时间窗（与产品无关，只给「相对峰值位次倍数」）
@@ -152,7 +152,7 @@ def load_pool(pro_id: int | None) -> dict:
         return {}
     try:
         cur = cn.cursor()
-        cur.execute("SELECT [Keyword],[SearchVolume30],[SearchGrowthRate30],[RankOra],[RankAdv] "
+        cur.execute("SELECT [Keyword],[SearchVolume30],[MASKED-TOKEN-023],[RankOra],[RankAdv] "
                     "FROM [Amazon].[dbo].[PickPwKView] WHERE [ProId]=? AND [AmzSiteNo]=1", pro_id)
         out = {}
         for r in cur.fetchall():

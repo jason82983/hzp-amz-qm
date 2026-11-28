@@ -2,9 +2,9 @@
 """生成初始词库 Excel（651 指令 23 通用版）
 
 用法（示例）：
-  python build_keyword_library.py --code A2 --name "skull 裤链" \
+  python build_keyword_library.py --code PRD-04 --name "skull 裤链" \
       --src-dir "E:/.../初始采集-对标词库" --out-dir "E:/.../09_广告日志/01 词库管理" \
-      --profile profiles/A2.json --log-dir "E:/.../09_广告日志" \
+      --profile profiles/PRD-04.json --log-dir "E:/.../09_广告日志" \
       --price 18.99 --target-acos 30 --breakeven-acos 51 --perf-window "2026-10-19~11-01"
 
 工作表（2026-11-02 起单表制）：
@@ -19,7 +19,7 @@
 数据源分三类（口径硬边界）：
   ②市场 = ERP 排名范围 + H10 Cerebro（全站口径）
   ③对标 = **对标产品**的 14 天搜索词报告（文件名前缀是别的产品代码的搜索词 CSV，
-          如 6A1 目录下放 A2_近14天出单搜索词_*.csv）；含文本词与 ASIN 两类，
+          如 PRD-03 目录下放 PRD-04_近14天出单搜索词_*.csv）；含文本词与 ASIN 两类，
           用「类型」列区分，表现统一写 ③对标14天
   ④自己 = 本产品自己的 14 天广告报表（前缀是本产品代码或无前缀的搜索词/关键词报告）
 """
@@ -175,7 +175,7 @@ def thin_border():
     return Border(left=s, right=s, top=s, bottom=s)
 
 
-def write_sheet(wb, title, rows, tab_color=None, frozen='C2', with_validation=True,
+def write_sheet(wb, title, rows, tab_color=None, frozen='PRD-01', with_validation=True,
                 row_fill=None):
     ws = wb.create_sheet(title)
     if tab_color:
@@ -272,7 +272,7 @@ def write_sheet(wb, title, rows, tab_color=None, frozen='C2', with_validation=Tr
         ws.cell(row=i, column=1).font = Font(name=FN, size=9, bold=True)
 
     last = len(rows) + 1
-    ws.auto_filter.ref = 'A1:%s%d' % (get_column_letter(len(COLUMNS)), last)
+    ws.auto_filter.ref = 'PRD-02:%s%d' % (get_column_letter(len(COLUMNS)), last)
     ws.freeze_panes = frozen
     if with_validation:
         add_validation(ws, last)
@@ -304,7 +304,7 @@ def add_conditional(ws, last, row_fill=None):
     - row_fill：分页底色（P0 浅红 / P1 浅黄 / 剔除 浅灰），替代已移除的「优先级」列整行规则
     - ACOS 超标标红（自己侧按保本线、对标侧按目标线）
     - 已填「精准归属序号」的行，该列标绿=已被某精准活动排他占用"""
-    rng = 'A2:%s%d' % (get_column_letter(len(COLUMNS)), last)
+    rng = 'PRD-04:%s%d' % (get_column_letter(len(COLUMNS)), last)
     if row_fill:
         ws.conditional_formatting.add(rng, FormulaRule(
             formula=['TRUE'], fill=PatternFill('solid', fgColor=row_fill),
@@ -425,9 +425,9 @@ def write_bench_asin_sheet(wb, targets, tab_color='7030A0'):
         ws.cell(row=i, column=1).font = Font(name=FN, size=9, bold=True)
         i += 1
 
-    ws.auto_filter.ref = 'A1:%s%d' % (get_column_letter(len(ASIN_COLS)), max(i - 1, 1))
-    ws.freeze_panes = 'C2'
-    ws['A1'].comment = Comment(
+    ws.auto_filter.ref = 'PRD-02:%s%d' % (get_column_letter(len(ASIN_COLS)), max(i - 1, 1))
+    ws.freeze_panes = 'PRD-01'
+    ws['PRD-02'].comment = Comment(
         '竞品 ASIN 维度的对标表现，数据来自领星「商品投放报告」（ad_campaign_targeting_report，E 层竞品投放）。'
         '**口径**：这是「我们把广告投在这个竞品 ASIN 页面上」的效果，不是竞品自己的广告数据；竞品的真实 '
         'CPC/ACOS/CTR/CVR 属 Amazon 未公开数据，任何工具都取不到。'
@@ -571,7 +571,7 @@ def build_summary(wb, rows):
                 note='窗口 %s。关键词层与搜索词层按词取订单较多的一侧。'
                      '此表全部是本产品自己投出来的单，不含市场侧数据。'
                      '**注意：只保证「同一个词」不双计；关键词层的订单/花费本身就包含它匹配到的搜索词，'
-                     '所以跨层不同词的合计会高于真实值（B3 首建实测：本表 $427 vs 领星 $340，约 +25%%）。'
+                     '所以跨层不同词的合计会高于真实值（PRD-08 首建实测：本表 $427 vs 领星 $340，约 +25%%）。'
                      '故本表合计不可与领星对账，对账口径一律以指令 25 搜索词报告为准。**'
                      % (CFG['perf_window'] or '未提供'),
                 ws=ws)
@@ -611,7 +611,7 @@ def build_summary(wb, rows):
           note='用于判断哪条风格线已被市场验证、哪条只有搜索量没有成交。此处订单/花费/ACOS 全部为自己侧口径。',
           ws=ws)
 
-    ws.freeze_panes = 'A2'
+    ws.freeze_panes = 'PRD-04'
     return ws
 
 
@@ -762,7 +762,7 @@ def build_readme(wb, rows=None):
         '脚本只按关键词精确匹配继承，不会重算；不带 --inherit 重建会把已建广告的投放记录清空。',
         '9. **采集目录里的他产品「搜索词」报告是对标源，不是污染**：文件名前缀是别的产品代码的'
         '`*出单搜索词*.csv` 会被识别成「对标14天」写进 ③对标；但同类 `*出单关键词*.csv` 仍是本产品口径数据，'
-        '会按第一原则排除并打印告警（A2 目录自己的关键词报告不该放在 6A1 名下）。',
+        '会按第一原则排除并打印告警（A2 目录自己的关键词报告不该放在 PRD-03 名下）。',
         '10. **对标 14 天只做旁证，不能替代本产品实证**：对标出单最多把优先级抬到 P2（ASIN 到 P2），'
         '绝不因对标出单就直接进 P0——P0 必须有本产品自己的出单实证或核心大词体量。',
     ]
@@ -781,7 +781,7 @@ def build_readme(wb, rows=None):
 # ---------------- 主流程 ----------------
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description='651 指令 23：从本产品已采集文件构建初始词库')
-    ap.add_argument('--code', default='', help='产品代码，如 A2')
+    ap.add_argument('--code', default='', help='产品代码，如 PRD-04')
     ap.add_argument('--name', default='', help='产品简称，如 skull 裤链')
     ap.add_argument('--asin', default='', help='主推 ASIN（只作元数据）')
     ap.add_argument('--src-dir', default='', help='本产品采集源目录（ERP 导出 / H10 导出 / 出单词 CSV）')
@@ -807,7 +807,7 @@ def parse_args(argv=None):
     ap.add_argument('--bench14', default='',
                     help='显式指定【对标产品】14 天搜索词 CSV（写 ③对标14天）。'
                          '不传时自动识别：采集目录里文件名前缀是别的产品代码的搜索词报告，'
-                         '即视为对标源（如 6A1 目录下的 A2_近14天出单搜索词_*.csv）')
+                         '即视为对标源（如 PRD-03 目录下的 PRD-04_近14天出单搜索词_*.csv）')
     ap.add_argument('--price', type=float, default=0.0, help='售价（用于保本 CPC 提示）')
     ap.add_argument('--target-acos', type=float, default=30.0, help='目标 ACOS %%（默认 30）')
     ap.add_argument('--breakeven-acos', type=float, default=51.0, help='保本 ACOS %%（默认 51）')
@@ -834,10 +834,10 @@ def parse_args(argv=None):
 # 2026-11-02 用户定：`A-0N` = 第 N 个精准活动（一个意图簇），不再是功能分类或批次号。
 # 归属说明页改为「精准活动清单」，由主表投放台账聚合生成，不再内置死建议。
 # 兼容两种写法：
-#   新 → 6A1.x.A-01-wallet chain-All-(1/1)-1.12U      （100% 省略百分比、策略字母必填）
-#   旧 → 6A1.x.A-01-All-100%(593/593)-0.2            （带百分比、无策略字母、无自定义名称）
-#   旧 → A1.s.A-07-长尾词-(5/5)-2.09O                （无位置段，旧「偶数序号不拆位置」写法）
-# prefix 允许含点（CampaignPrefix 常带尾点，如 `6A1.x.`），故用 .+? 而非 [^.]+。
+#   新 → PRD-03.x.A-01-wallet chain-All-(1/1)-1.12U      （100% 省略百分比、策略字母必填）
+#   旧 → PRD-03.x.A-01-All-100%(593/593)-0.2            （带百分比、无策略字母、无自定义名称）
+#   旧 → PRD-02.s.A-07-长尾词-(5/5)-2.09O                （无位置段，旧「偶数序号不拆位置」写法）
+# prefix 允许含点（CampaignPrefix 常带尾点，如 `PRD-03.x.`），故用 .+? 而非 [^.]+。
 CAMP_RE = re.compile(
     r'^(?P<prefix>.+?)\.(?P<layer>[A-E])-(?P<seq>\d{2})-(?:(?P<name>.+?)-)?'
     r'(?:(?P<pos>Top|Os|Pg|All)-)?(?:(?P<pct>\d+)%)?\((?P<used>\d+)/(?P<total>\d+)\)-'
@@ -915,7 +915,7 @@ def write_owner_workbook(rows):
 
     out = []
     parsed = {n: parse_camp(n) for n in camp}
-    # 2026-11-03 B3 首建：① 托管活动（YMY- 前缀）必须单列只读，不得混进「精准活动清单」；
+    # 2026-11-03 PRD-08 首建：① 托管活动（YMY- 前缀）必须单列只读，不得混进「精准活动清单」；
     # ② B/C/D 层的层号（B-01/C-01/D-01）与精准活动序号 A-0N 同形，状态里必须写明层名，
     #    否则用户会把 C-01 当精准归属序号读；③ 有 campaign_meta（活动名→日预算/状态）就填日预算列。
     LAYER_CN = {'A': '精准层', 'B': '词组层', 'C': '广泛层', 'D': '自动层', 'E': '商品投放'}
@@ -947,7 +947,7 @@ def write_owner_workbook(rows):
                 LAYER_CN.get(d0['layer'], ''), d0['pos'] or '无位置', tail,
                 d0['used'], d0['total'], state_sfx)
         else:
-            # 2026-11-03 A6 首建暴露：历史命名的活动（A6.rw.B-01-PH-0.88 等）走不到 parse_camp，
+            # 2026-11-03 PRD-07 首建暴露：历史命名的活动（PRD-07.rw.B-01-PH-0.88 等）走不到 parse_camp，
             # 原实现统一写「（活动名不符合命名规范）」，11 个活动全同一行文字、用户无法区分是哪个。
             # 改为直接显示**真实活动名**，序号能捞到 A-0N 就照写、捞不到写「—」，状态标「历史命名」。
             mm = re.search(r'([A-E])-(\d{2})', name)
@@ -1085,7 +1085,7 @@ def main(argv=None):
     tmp = args.tmp or os.path.join(args.out_dir, '.build', '_out.xlsx')
     print('版本 = %s（下一个版本号，由目录与 历史文件/ 里已有最大 V 号 +1 得出）' % ver)
     CFG['out'], CFG['alt'], CFG['tmp'], CFG['version'] = out, alt, tmp, ver
-    # 2026-11-03 B3 首建修：只有本品 ERP、没有对标 ERP 时（erp=0），原实现会把市场侧写成
+    # 2026-11-03 PRD-08 首建修：只有本品 ERP、没有对标 ERP 时（erp=0），原实现会把市场侧写成
     # 「ERP 排名范围导出（0 词）」，与事实相反（本品 ERP 347 词明明入库了，只是归在 own_erp 池）。
     # 现把本品 ERP 单独列出，两个池都报，避免统计看板「数据来源文件」误导。
     CFG['src_note'] = ('市场侧：ERP 排名范围导出（对标 %d 词）+ H10 Cerebro 反查（%d 词）｜'
@@ -1102,7 +1102,7 @@ def main(argv=None):
     wb = openpyxl.Workbook()
     wb.remove(wb.active)
     ws1 = write_sheet(wb, '初始词库', rows, tab_color='C00000')
-    ws1['A1'].comment = Comment(
+    ws1['PRD-02'].comment = Comment(
         '全量词库（单表制，6 大模块）。表头颜色=口径，禁止跨模块混读：'
         '深灰=①词｜深蓝灰=⑥决策｜深蓝=②市场（全站口径）｜深棕=③对标｜深绿=④自己（本产品实测）｜深紫=⑤归属。'
         '「精准归属序号」填了即被该精准活动排他占用，后续挑词只从该列为空的行选。'
@@ -1220,7 +1220,7 @@ def inherit_old(path, rows, reset_owner=False):
         # 不回填会让已投词看起来「未归属」，后续挑词会重复选中它们。
         # reset_owner=True 时**禁止回填**——用户明确「之前的归属都不要了，重新来过」，推断值也算旧归属。
         if not reset_owner and not (r.get('launch_owner') or '').strip():
-            # 活动名形如 6A1.x.A-01-All-100%(593/593)-0.2：归属号前可能是 . 或 -，故不做前置连字符要求
+            # 活动名形如 PRD-03.x.A-01-All-100%(593/593)-0.2：归属号前可能是 . 或 -，故不做前置连字符要求
             m = re.search(r'(?<![\w])([A-E]-\d{2})(?![\w])', str(r.get('launch_campaign') or ''))
             if m:
                 r['launch_owner'] = m.group(1)

@@ -4,7 +4,7 @@
 用法示例::
 
     python build_ad_brief.py \
-        --product-code C2 \
+        --product-code PRD-01 \
         --ad-json tmp/ads_20261101.json \
         --product-json tmp/product_20261101.json \
         --report-date 2026-11-01 \
@@ -45,7 +45,7 @@ import naming  # noqa: E402
 SENTINEL = 99999999
 REPORT_SUBDIR = Path("06_SKILL分析报告") / "6-5-1_广告直操运营"
 DEFAULT_TEMPLATE = Path(
-    r"E:\【产品目录根】\01_公共资料\04_广告基础\6-5-1_报告模板\6-5-1_指令26_广告数据简报模板.html"
+    r"{PRODUCT_ROOT}\01_公共资料\04_广告基础\6-5-1_报告模板\6-5-1_指令26_广告数据简报模板.html"
 )
 # 模板唯一真源（公共资料·广告基础·6-5-1_报告模板）。禁止各产品复制自建副本。
 # 渲染前强校验：缺占位符或缺版本标记一律报错，避免「模板被改过 / 用了旧副本」导致页面结构变形。
@@ -139,7 +139,7 @@ def _pick_payable(price: float | None, text: str) -> float | None:
         return round(price, 2)
     # 「无（改前…实测…）」「无优惠价（listingPrice=null）」＝明确没有折扣/券，括号内是改前核对证据，
     # 不能因为证据文本里出现 19.99 / 21.99 这类数字就当成优惠去解析。
-    # 2026-11-24 A2 实测：11-02 / 11-04 / 11-05 三条记录因该情形被判 None，导致 23 天价格段整体归「未知」。
+    # 2026-11-24 PRD-04 实测：11-02 / 11-04 / 11-05 三条记录因该情形被判 None，导致 23 天价格段整体归「未知」。
     if re.match(r"^无\s*[（(]|^无优惠价", text):
         return round(price, 2)
     coupon = 0.0
@@ -185,7 +185,7 @@ def discount_label(text: str) -> tuple[str, str]:
 def load_price_records(path: Path) -> list[dict]:
     """解析「价格/优惠变动记录」txt；统一按日期降序，确保「新优先、旧回退」。
 
-    B4 2026-11-05 实测两类格式坑：
+    PRD-12 2026-11-05 实测两类格式坑：
     - 记录按时间追加会变成旧→新，需按日期降序，不能依赖文件书写顺序；
     - 「普通售价：$24.99 → $19.99」必须取箭头后的新价，不能取第一个数。
     """
@@ -198,7 +198,7 @@ def load_price_records(path: Path) -> list[dict]:
         if len(cells) < 4:
             continue
         # 首格可能是「2026-11-25（北京 17:14 / 美东 04:14）」这类带时间说明的写法，
-        # 严格 fullmatch 会把这类记录整条丢弃（2026-11-27 C3 实测：11-21 与 11-25 两条
+        # 严格 fullmatch 会把这类记录整条丢弃（2026-11-27 PRD-06 实测：11-21 与 11-25 两条
         # 关键改价被跳过，3 天简报全部误归 11-20 的 $69.99 段）。改为取前 10 位日期。
         date_hit = re.match(r"(\d{4}-\d{2}-\d{2})", cells[0])
         if not date_hit:
@@ -1121,7 +1121,7 @@ def render(args, merged: dict, product: dict, daily: dict[str, dict], ad_days: l
 
     total_orders = product["order_items"]
     # 广告订单以**活动报表**为准（SKILL 口径：产品侧 ad_order_quantity 只作交叉核对、不覆盖）。
-    # 2026-11-03 修：C2 11-02 产品侧回传广告单 1、活动报表 2，旧实现直接采用产品侧，导致
+    # 2026-11-03 修：PRD-01 11-02 产品侧回传广告单 1、活动报表 2，旧实现直接采用产品侧，导致
     # 自然单被高估 1 单（3 而非 2）、广告单占比 25% 而非 50%。差异本身写进缺口，不静默。
     ad_orders_product = orders if merged["campaigns"] else product["ad_order_quantity"]
     organic = total_orders - ad_orders_product if total_orders > 0 else None
@@ -1826,7 +1826,7 @@ def main() -> int:
     name = naming.build_name(args.product_code, version, 26, content, stamp, "html")
     if args.dry_run:
         # dry-run 只渲染到临时目录：此前直接写正式目录，跑两次就吃掉两个 V 号，
-        # 且正式目录里会留下「看起来像交付物」的测试报告（A2 首跑踩过）。
+        # 且正式目录里会留下「看起来像交付物」的测试报告（PRD-04 首跑踩过）。
         target = Path(tempfile.mkdtemp(prefix=f"brief_dry_{args.product_code}_")) / name
     else:
         target = output_dir / name

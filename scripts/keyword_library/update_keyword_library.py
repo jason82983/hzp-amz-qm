@@ -7,15 +7,15 @@ JSON 覆盖排名/实证字段，产出更新后的主库 + 一份变更记录�
 
 用法（示例）：
   # 1) 只看有哪些新文件、会新增多少词（不写任何文件）
-  python update_keyword_library.py --code 6A1 \
-      --lib "E:/.../09_广告日志/01 词库管理/6A1_初始词库.xlsx" \
+  python update_keyword_library.py --code PRD-03 \
+      --lib "E:/.../09_广告日志/01 词库管理/PRD-03_初始词库.xlsx" \
       --src-dir "E:/.../09_广告日志/01 词库管理/词库更新-来源文件" \
       --state "E:/.../09_广告日志/01 词库管理/.kwlib_update_state.json" \
       --dry-run
 
   # 2) 正式更新（可同时带领星补数）
-  python update_keyword_library.py --code 6A1 --lib ... --src-dir ... \
-      --lx-json "_tmp/lx_kw_6A1_20261102.json" \
+  python update_keyword_library.py --code PRD-03 --lib ... --src-dir ... \
+      --lx-json "_tmp/lx_kw_PRD-03_20261102.json" \
       --target-acos 30 --breakeven-acos 51 --price 15.99
 
 设计要点（写给下一个人）
@@ -780,7 +780,7 @@ def fmt(v):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='651 指令 24：词库增量更新')
-    ap.add_argument('--code', required=True, help='产品代码，如 6A1')
+    ap.add_argument('--code', required=True, help='产品代码，如 PRD-03')
     ap.add_argument('--name', default='', help='产品简称（元数据）')
     ap.add_argument('--lib', required=True, help='主库 xlsx，或直接传 09_广告日志/01 词库管理 目录'
                                                  '（传目录时自动取 <Code>_V###_初始词库*.xlsx 中版本号最大的那份）')
