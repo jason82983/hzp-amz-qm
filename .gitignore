@@ -3,3 +3,7 @@ __pycache__/
 *.bak*
 *.broken*
 .DS_Store
+
+# 本地生成的事实层：含账户标识，禁止提交
+LOCAL_CONTEXT.md
+local_facts.json
