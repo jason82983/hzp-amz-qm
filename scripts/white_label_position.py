@@ -293,7 +293,7 @@ def pick_version(out_dir, code):
     """优先用同目录 naming.py 取号；失败退回 V001（不阻断出报告）。
 
     naming.next_version 返回 int（1/2/…），必须格式化成 V001 —— 直接拿它拼文件名会
-    生成 `PRD-01_1_35_…` 这类缺 V 段的名字，违反四要素硬规则。
+    生成 `{Code}_1_35_…` 这类缺 V 段的名字，违反四要素硬规则。
     """
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -700,7 +700,7 @@ def main():
     ap.add_argument('--out-json', default='')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--html', action='store_true', help='生成十节 HTML 报告（含第 10 节定价合理性范围）')
-    ap.add_argument('--code', default='', help='产品代码，如 PRD-01')
+    ap.add_argument('--code', default='', help='产品代码，如 {Code}')
     ap.add_argument('--version', default='', help='版本号 V<NNN>；缺省时用 naming.py 自动取号')
     ap.add_argument('--out-dir', default='', help='HTML 落盘目录（默认 06_SKILL分析报告/6-5-1_广告直操运营）')
     ap.add_argument('--price', type=float, default=None, help='我方当前售价（价格带对照用）')

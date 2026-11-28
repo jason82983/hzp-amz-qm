@@ -13,10 +13,10 @@
 用法
 ----
     # 1) 只出事实
-    python aba_trend_stats.py --product-code PRD-13 --pro-id 52846 --out facts.json
+    python aba_trend_stats.py --product-code {Code} --pro-id 52846 --out facts.json
 
     # 2) 合并 AI 的叙述，出最终 JSON
-    python aba_trend_stats.py --product-code PRD-13 --pro-id 52846 \
+    python aba_trend_stats.py --product-code {Code} --pro-id 52846 \
         --narrative narr.json --out trend.json
 
 narrative.json 必填键：``lead`` ``findings`` ``cadence`` ``rules`` ``caveats`` ``foot``

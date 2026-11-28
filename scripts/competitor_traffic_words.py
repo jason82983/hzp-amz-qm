@@ -19,9 +19,9 @@
   NONE   未投          无任何对应
 
 用法：
-    py competitor_traffic_words.py --dbx dbx.json --ours kw.json --code PRD-01 \\
+    py competitor_traffic_words.py --dbx dbx.json --ours kw.json --code {Code} \\
         --target B0MASK0011 --variations var.json --html --csv
-    py competitor_traffic_words.py --dbx dbx.json --ours kw.csv --code PRD-01 \\
+    py competitor_traffic_words.py --dbx dbx.json --ours kw.csv --code {Code} \\
         --target B0MASK0011 --insight insight.json --dry-run
 """
 from __future__ import annotations
@@ -71,7 +71,7 @@ DEFAULT_BAN = ['orthopedic', 'orthotic', 'steel toe', 'composite toe']
 # 就不产生预期落差，可以试其转化能力——故从禁止栏移到「可投但需页面免责」。
 # 与 ALLOW_FEATURES 的区别：ALLOW = 五点已支撑（真卖点）；TOLERATED = 页面已免责（可试投）。
 TOLERATED = ['waterproof', 'water proof']
-TOLERATED_NOTE = ('线上 listing 实测（2026-11-05，<code>PRD-01-B-10-1</code>）：标题不含防水，'
+TOLERATED_NOTE = ('线上 listing 实测（2026-11-05，<code>{Code}-B-10-1</code>）：标题不含防水，'
                   '亮点含 <code>a water-resistant upper</code>，五点第 3 条与描述末句均明写 '
                   '<code>These snow boots are not waterproof</code> —— '
                   '免责句在线，属「已免责的耐受词」：可投、可试转化，但'
@@ -554,7 +554,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='指令 36 · 对标整条链接流量词分析')
     ap.add_argument('--dbx', required=True, help='西柚 get_parent_asin_keywords 落盘 JSON')
     ap.add_argument('--ours', required=True, help='我方关键词来源（领星 JSON / CSV / txt）')
-    ap.add_argument('--code', required=True, help='产品代码，如 PRD-01')
+    ap.add_argument('--code', required=True, help='产品代码，如 {Code}')
     ap.add_argument('--target', required=True, help='入口对标 ASIN（子体或父体均可）')
     ap.add_argument('--variations', help='get_asin_variations 落盘 JSON（取子体数与变体维度）')
     ap.add_argument('--parent', help='父体 ASIN（数据里取不到时手工指定）')

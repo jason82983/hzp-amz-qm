@@ -194,7 +194,7 @@ def build_name_v2(product_code: str, version: int, instruction: int, content: st
                   timestamp: str | None = None, ext: str = "csv") -> str:
     """v2 格式（2026-11-10 08:59 裁决后的现行产出格式）。
 
-    ``PRD-01_651_602_V001_{自定义名称}_CT_20261111_172222.csv``
+    ``{Code}_651_602_V001_{自定义名称}_CT_20261111_172222.csv``
     版本号由 ``next_version()`` 取得（三代格式混合扫描，历史版本不会跳号）。
     """
     timestamp = timestamp or datetime.now().strftime("%Y%m%d_%H%M%S")

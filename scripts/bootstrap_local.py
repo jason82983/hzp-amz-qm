@@ -122,34 +122,60 @@ def read_shops(root):
     return rows, None
 
 
-def read_products(root):
-    d = os.path.join(root, "03_已上架产品")
-    rows = []
-    if not os.path.isdir(d):
-        return rows, "已上架产品目录不存在：%s" % d
-    for sub in sorted(os.listdir(d)):
-        p = os.path.join(d, sub)
-        if not os.path.isdir(p):
+PRODUCT_ROOTS = ("03_已上架产品", "00_OtherSPro")
+
+
+def iter_product_dirs(root):
+    """列举两个产品根下的产品文件夹：03_已上架产品 / 00_OtherSPro。
+    用户新建或从模板复制的空文件夹同样会被列出（缺项由后续步骤标 MISSING）。
+    """
+    for sub in PRODUCT_ROOTS:
+        d = os.path.join(root, sub)
+        if not os.path.isdir(d):
             continue
-        code = sub.split(" ")[0].split("_")[0]
+        for name in sorted(os.listdir(d)):
+            p = os.path.join(d, name)
+            if os.path.isdir(p) and not name.startswith((".", "_", "~")):
+                yield sub, name, p
+
+
+def read_products(root):
+    rows = []
+    seen = set()
+    found_root = any(os.path.isdir(os.path.join(root, x)) for x in PRODUCT_ROOTS)
+    for sub, name, p in iter_product_dirs(root):
+        code = name.split(" ")[0].split("_")[0]
+        if code in seen:
+            continue
+        seen.add(code)
         files = glob.glob(os.path.join(p, "*_00_产品固定信息.md"))
         if not files:
-            rows.append({"code": code, "name": sub, "status": "无固定信息文件"})
+            rows.append({"code": code, "name": name, "group": sub,
+                         "status": "无固定信息文件（新建或待补档）"})
             continue
         kv = parse_kv(files[0])
-        row = {"code": kv.get("Product_Code", code), "status": "ok"}
+        row = {"code": kv.get("Product_Code", code), "group": sub, "status": "ok"}
         for k, field in PROD_FIELDS.items():
             if k in kv and kv[k]:
                 row[field] = kv[k]
         row.setdefault("name", "MISSING")
         row["source"] = os.path.relpath(files[0], root).replace("\\", "/")
         rows.append(row)
+    if not found_root:
+        return rows, ("尚无产品：两个产品根都不存在。新建 %s 后把产品文件夹（可用 "
+                      "templates/PRODUCT_FOLDER 复制）放进去，再重跑本脚本。" % " / ".join(PRODUCT_ROOTS))
+    if not rows:
+        return rows, ("尚无产品：%s 下没有任何产品文件夹。复制一份产品文件夹（模板见 "
+                      "templates/PRODUCT_FOLDER）进去后重跑。" % " / ".join(PRODUCT_ROOTS))
     return rows, None
 
 
 def read_memcards(root):
     out = []
-    for f in glob.glob(os.path.join(root, "03_已上架产品", "*", "*_00_AI记忆卡.md")):
+    paths = []
+    for sub in PRODUCT_ROOTS:
+        paths += glob.glob(os.path.join(root, sub, "*", "*_00_AI记忆卡.md"))
+    for f in sorted(paths):
         code = os.path.basename(f).split("_")[0]
         heads = []
         try:

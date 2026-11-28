@@ -15,12 +15,12 @@
     _raw/日分_<起>-<止>/每日汇总.csv               一行 = 一天
 
 用法：
-    python pull_recent_perf.py --code PRD-01 --profile-id 9000000000000016 \
+    python pull_recent_perf.py --code {Code} --profile-id 9000000000000016 \
         --portfolio-ids 900000000000010 --auto-window --days 14 \
-        --out-dir "E:/.../PRD-01 示例靴类A/09_广告日志/01 词库管理/初始采集-对标词库"
+        --out-dir "E:/.../{Code} 示例靴类A/09_广告日志/01 词库管理/初始采集-对标词库"
 
     # 指定窗口
-    python pull_recent_perf.py --code PRD-04 ... --start 2026-10-18 --end 2026-10-31
+    python pull_recent_perf.py --code {Code} ... --start 2026-10-18 --end 2026-10-31
 
 设计要点（写给下一个人）
   1. **必须逐日查**：区间查询只给窗口合计，拿不到「按天」分布；report_date 写成 `D - D`。

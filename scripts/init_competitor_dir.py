@@ -2,7 +2,7 @@
 """初始化产品统一竞品数据目录（`09_广告日志/05 竞品数据/`）。
 
 用法：
-    py init_competitor_dir.py --product-root "E:/…/03_已上架产品/PRD-01 示例靴类A"
+    py init_competitor_dir.py --product-root "E:/…/03_已上架产品/{Code} 示例靴类A"
     py init_competitor_dir.py --all                       # 扫两个产品 Root 下全部产品
     py init_competitor_dir.py --product-root "…" --force  # 覆盖已有 README
 
@@ -88,7 +88,7 @@ README = u"""# {code} 竞品数据（`09_广告日志/05 竞品数据`）
 3. **新品榜看 30 天出货速度、不看评论存量**；验收看**名次**，不看 ACOS。
 4. **价格带要比平均排名**，不能只看占比（实测 <$40 档平均第 18.6 位，反而差于 $40~50 档的第 9.8 位）。
 
-> 以上为 2026-11-03 PRD-01 首轮实测值，仅作口径示范；每次新快照都要重算，不得直接沿用数字。
+> 以上为 2026-11-03 {Code} 首轮实测值，仅作口径示范；每次新快照都要重算，不得直接沿用数字。
 
 ## 五、写入纪律
 

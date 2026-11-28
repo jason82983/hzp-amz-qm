@@ -9,10 +9,10 @@
   · 651 体系：`<Code>_00_AI记忆卡.md`（广告现态快照）
 
 用法：
-    python preflight.py --code PRD-07
-    python preflight.py --code PRD-07 --action write    # 写操作口径
-    python preflight.py --code PRD-07 --action build    # 建档口径，只要目录可定位
-    python preflight.py --code PRD-07 --json
+    python preflight.py --code {Code}
+    python preflight.py --code {Code} --action write    # 写操作口径
+    python preflight.py --code {Code} --action build    # 建档口径，只要目录可定位
+    python preflight.py --code {Code} --json
     python preflight.py --list                      # 列出本机产品
 
 退出码：
@@ -88,7 +88,7 @@ OK_CODES = (0, 5)
 
 def main():
     ap = argparse.ArgumentParser(add_help=True)
-    ap.add_argument("--code", help="产品代码，如 PRD-07、PRD-06、PRD-03")
+    ap.add_argument("--code", help="产品代码，如 {Code-1}、{Code-2}、{Code-3}")
     ap.add_argument("--action", default="read", choices=["read", "write", "build"])
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--list", action="store_true")

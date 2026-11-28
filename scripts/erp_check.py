@@ -8,7 +8,7 @@
 用法：
     python erp_check.py                        # 只测连接与库表
     python erp_check.py --pro-id 6826          # 顺带查这个 ERP 产品编号的词数与前 3 个词的排名
-    python erp_check.py --product-code PRD-07      # 从产品档案里解析 ProId 再查
+    python erp_check.py --product-code {Code}      # 从产品档案里解析 ProId 再查
 
 退出码：0 全通 / 1 配置缺失 / 2 驱动或 pyodbc 缺失 / 3 连不上 / 4 查不到数据
 """

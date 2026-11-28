@@ -29,9 +29,9 @@ TARGET_ACOS = 30.0
 BREAKEVEN_ACOS = 51.0
 PRICE = 0.0
 CVR = 0.10
-OWN_CODE = ''      # 本产品代码（如 PRD-03）；非空时自动排除别的产品源文件（指令 23 第一原则）
+OWN_CODE = ''      # 本产品代码（如 {Code}）；非空时自动排除别的产品源文件（指令 23 第一原则）
 
-# 产品代码前缀形态：PRD-04_ / PRD-12_ / PRD-01 / PRD-03 骷髅…。刻意不匹配 US_ / 02 之类非产品码前缀，
+# 产品代码前缀形态：{Code}_ / {Code}_ / {Code-1} / {Code-2} 骷髅…。刻意不匹配 US_ / 02 之类非产品码前缀，
 # 避免把 H10 的 US_AMAZON_cerebro_*.csv 或 ERP 的 02 ERP 排名范围*.xls 误杀。
 _PROD_CODE_RE = re.compile(r'^(?:[A-Z]\d[A-Z0-9]{0,2}|\d[A-Z]\d?)(?=[ _\-])')
 
@@ -39,7 +39,7 @@ _PROD_CODE_RE = re.compile(r'^(?:[A-Z]\d[A-Z0-9]{0,2}|\d[A-Z]\d?)(?=[ _\-])')
 def is_other_product(path):
     """文件名以别的产品代码开头 → 判为跨产品文件，严禁混入本产品词库。
 
-    例：PRD-03 采集目录里躺着 PRD-04_近14天出单关键词_20261019-20261101.csv → 命中并排除。
+    例：{Code} 采集目录里躺着 {Code}_近14天出单关键词_20261019-20261101.csv → 命中并排除。
     未设 OWN_CODE 或前缀不像产品代码（US_ / 02 之类）时一律放行。
     """
     if not OWN_CODE:
@@ -50,11 +50,11 @@ def is_other_product(path):
     return m.group(0).upper() != OWN_CODE.upper()
 
 
-# ---------------- 本品 ERP vs 对标 ERP（2026-11-02 PRD-02 实测后分层）----------------
+# ---------------- 本品 ERP vs 对标 ERP（2026-11-02 {Code} 实测后分层）----------------
 # 起因：ERP「排名范围」导出文件名形如 `02 ERP 排名范围[1 - ] 产品编号[29241] 产品ASIN[B0MASK0007].xls`，
-# 前缀既不是 `PRD-04_` 也不是 `US_`，`is_other_product` 抓不到 → 三份**对标品**与一份**本品**混进同一个读池，
+# 前缀既不是 `{Code}_` 也不是 `US_`，`is_other_product` 抓不到 → 三份**对标品**与一份**本品**混进同一个读池，
 # 而 read_erp 是「后写覆盖」，mtime 最新的本品会覆盖对标自然/广告排名，列语义直接错乱。
-# PRD-02 V002 的「自然排名/广告排名」两列实际写的是对标品（29069/29107/49679）的排名，
+# {Code} V002 的「自然排名/广告排名」两列实际写的是对标品（29069/29107/49679）的排名，
 # 主表却按 ③对标 配色 —— 用户 2026-11-02 放入本品 29241 后要求分层，故：
 #   文件名命中 own_asins（本品 ASIN）或 own_erp_ids（本品 ERP 编号）→ own_erp（本品实证排名 + 本品词标签）
 #   其余 ERP 导出                                              → erp（对标排名）
@@ -119,17 +119,17 @@ MEDIUM_SIGNALS = ['chain', 'wallet', 'belt', 'pants', 'jeans']
 # 纯 shoes（全文无 boot）词的处理策略：
 #   'cap'     = 最高判 P2（默认，旧行为：视为邻接品类仍有需求交集）
 #   'exclude' = 直接剔除（画像声明本品是靴，非靴词不进任何投放批次）
-# 2026-11-02 PRD-01 用户定：`shoes` 非靴词暂时排除，放量后再评估启用。
+# 2026-11-02 {Code} 用户定：`shoes` 非靴词暂时排除，放量后再评估启用。
 SHOES_ONLY_POLICY = 'cap'
 # 策略性排除原因（前缀匹配）：命中这些原因的剔除，**不受**「剔除页不得出现自己已出单的词」
 # 硬规则约束 —— 该硬规则的目的是防「规则误杀」，不是防「用户主动策略排除」。
 # 此类词的备注必须写明自身实证数据，保证「以后放量再加」时有据可查。
 POLICY_EXCLUDE_REASONS = []
 SHAPE_EXCLUDES = []
-# 「最高档位」规则（2026-11-03 PRD-07 首建新增，画像键 `cap_rules`）：
+# 「最高档位」规则（2026-11-03 {Code} 首建新增，画像键 `cap_rules`）：
 # 格式 [[名称, 正则, 最高档('P2'), 说明], ...]。命中即把 P0/P1 **只降不剔**到该档，
 # 判定依据里写明降级原因。与 shoes_only_policy 的 cap 同性质，但可由画像自定义多条。
-# 用途：形态相邻但**人群/款式不符**的词（PRD-07：女式腰链 chain belt 月搜 17 万、
+# 用途：形态相邻但**人群/款式不符**的词（{Code}：女式腰链 chain belt 月搜 17 万、
 # 腰带链 belt chain 属挂裤耳的边界形态、女款词人群不符）——量大但不是本品主战场，
 # 直接剔除会丢掉「放量时可复活」的线索，留在 P2 观察更合适。默认空 = 不影响任何旧产品。
 CAP_RULES = []
@@ -213,7 +213,7 @@ DATA_EXT = ('.csv', '.tsv', '.txt', '.xls', '.xlsx')
 # 归档/参考/原始数据目录一律不进词库源（2026-11-02 用户定，全产品通用）。
 # 起因：log_dirs 会递归 glob `*出单搜索词*.csv` / `*出单关键词*.csv`，
 # 归档到 `历史文件/` 的旧窗口 CSV 仍被收录 → 与新的全量搜索词 CSV 按词相加，
-# 重叠窗口的花费/订单被算两遍（PRD-06 实测 st 同时命中历史件 + 新件）。归档必须真的失效。
+# 重叠窗口的花费/订单被算两遍（{Code} 实测 st 同时命中历史件 + 新件）。归档必须真的失效。
 SKIP_DIRS = frozenset({
     '历史文件', '_参考', '_raw', '_raw_v2', '_raw_v3', '_旧版', '旧版',
     '归档', 'archive', 'Archive',
@@ -343,10 +343,10 @@ def find_sources(src_dir='', log_dirs=None):
     识别失败不报错，由调用方按缺失处理并在报告头部说明。
 
     **归属铁律（2026-11-02 用户定，唯一判据 = 文件名前缀的产品代码）**：
-      前缀 == 本产品代码（OWN_CODE，如 PRD-03）→ 自己侧（④自己14天）
-      前缀 == 别的产品代码（如 PRD-04）        → 对标侧（③对标14天）
-    不再按「搜索词/关键词」区分归属：PRD-04_近14天出单关键词 与 PRD-04_近14天出单搜索词
-    都是 PRD-04 的广告表现，属对标侧，一律进 bench14（不再当跨产品污染排除）。
+      前缀 == 本产品代码（OWN_CODE，如 {Code}）→ 自己侧（④自己14天）
+      前缀 == 别的产品代码（如 {Code}）        → 对标侧（③对标14天）
+    不再按「搜索词/关键词」区分归属：{Code}_近14天出单关键词 与 {Code}_近14天出单搜索词
+    都是 {Code} 的广告表现，属对标侧，一律进 bench14（不再当跨产品污染排除）。
     无产品码前缀（如 手动精准词.csv / US_AMAZON_cerebro_*.csv）→ 按文件类型归自己侧。
     """
     src_dir = src_dir or SRC_DIR
@@ -517,7 +517,7 @@ def apply_profile(profile):
     theme_rules 与 exclude_rules 必须是 [[名称, [关键词...]], ...] 列表。
     shoes_only_policy：'cap'（默认，非靴词最高 P2）/ 'exclude'（非靴词直接剔除）。
     policy_exclude_reasons：策略性排除原因前缀列表，命中者剔除不受「已出单词不进剔除页」限制。
-    cap_rules：[[名称, 正则, 最高档(P2), 说明], ...]，命中 P0/P1 只降不剔（PRD-07 首建引入）。
+    cap_rules：[[名称, 正则, 最高档(P2), 说明], ...]，命中 P0/P1 只降不剔（{Code} 首建引入）。
     """
     global THEME_RULES, EXCLUDE_RULES, EXCLUDE_EXCEPTIONS, STRONG_SIGNALS, MEDIUM_SIGNALS
     global CN_TERM_FIX, CN_WORD_FIX, PHRASE_EXTRA, SHAPE_EXCLUDES
@@ -562,7 +562,7 @@ def kind_of(keyword):
     return '产品' if ASIN_RE.match((keyword or '').strip()) else '关键词'
 
 
-# 2026-11-02 用户定（V003 清洗）：非英语站内搜索词在西语市场确有量（PRD-06 实测
+# 2026-11-02 用户定（V003 清洗）：非英语站内搜索词在西语市场确有量（{Code} 实测
 # `botas de nieve para hombre` 月搜 5,070），但转化口径与英语词不可混算，
 # 且旧活动实测西语词 8 点击 0 单、CPC $2.64 高于英语出单词。故：不剔除、单独标语言、
 # 优先级最高只判 P2，由人选词时决定是否独立成组。
@@ -586,7 +586,7 @@ def detect_lang(keyword):
 
 
 # 「无鞋型名词」的纯修饰词组合（如 `fleece lined`、`waterproof`）：买家不一定在找鞋，
-# 也可能是打底裤/外套。PRD-06 实测 `fleece lined` 月搜 2,252 却混进 P0，故单独判剔除。
+# 也可能是打底裤/外套。{Code} 实测 `fleece lined` 月搜 2,252 却混进 P0，故单独判剔除。
 FOOT_NOUN_RE = re.compile(r"\b(boot|boots|booties|shoe|shoes|sneaker|sneakers|"
                           r"sandal|sandals|slipper|slippers|botas|bota)\b", re.I)
 MODIFIER_ONLY = ['fleece lined', 'fur lined', 'faux fur', 'insulated', 'waterproof',
@@ -606,7 +606,7 @@ def modifier_only_hit(kw):
 
 
 # 否定/反向修饰（`uninsulated`、`non waterproof`）：与本品「保暖防水」卖点相反，
-# 投了也只会把预算送给不匹配需求，直接剔除。PRD-06 实测 `uninsulated hunting boots` 月搜 586。
+# 投了也只会把预算送给不匹配需求，直接剔除。{Code} 实测 `uninsulated hunting boots` 月搜 586。
 NEGATIVE_RE = re.compile(r"\bun[- ]?insulated\b|\bnon[- ]?waterproof\b|\bnot waterproof\b|"
                          r"\bnon[- ]?insulated\b|\bwithout (fur|fleece|lining)\b|\bno laces?\b", re.I)
 
@@ -653,7 +653,7 @@ def relevance_of(kw):
         return 'ASIN', ''
     # 1) 先剔除（顺序不能反：women 含 men，先剔除后定级）
     #   2026-11-02 修：例外表此前用 `e in kw` 子串判断，导致「wide toe box boots women」
-    #   因为命中例外「wide toe box boots」而被整体豁免（女款词混进 P1，PRD-06 实测 2 个）。
+    #   因为命中例外「wide toe box boots」而被整体豁免（女款词混进 P1，{Code} 实测 2 个）。
     #   现改为白名单式：**只有 SOFT_EXCLUDE（品牌/鞋型/雨靴/劳保）适用例外表**，
     #   人群、服装、配件、非本类等一律硬剔除、不豁免。
     for name, words in EXCLUDE_RULES:
@@ -808,7 +808,7 @@ def read_h10(paths):
 
 def _perf_key(row):
     # 2026-11-02 修：指令 25 产出的「出单ASIN形词」CSV 表头是 `ASIN,原始搜索词,...`，
-    # 既无「关键词/搜索词」列，若无 ASIN 兜底会整份文件被跳过（PRD-04 实测 267 个 ASIN 全部丢失）。
+    # 既无「关键词/搜索词」列，若无 ASIN 兜底会整份文件被跳过（{Code} 实测 267 个 ASIN 全部丢失）。
     for c in ('关键词', '搜索词', 'keyword', 'search_term', 'query',
               'ASIN', 'asin', '原始搜索词'):
         v = row.get(c)
@@ -866,7 +866,7 @@ def _bench_layer(path):
 def read_bench14(paths):
     """读「对标产品 14 天报表」→ {词: {impr,clicks,orders,spends,sales,src_type}}。
 
-    用户 2026-11-02 定口径：文件名前缀是**别的产品代码**（如 PRD-04）即为对标侧，
+    用户 2026-11-02 定口径：文件名前缀是**别的产品代码**（如 {Code}）即为对标侧，
     关键词层、搜索词层都算；描述的是那个产品在自己广告里的表现，
     不是本产品的数据，因此只写主表 ③对标14天，绝不混入 ④自己14天。
     指标一律现算（CTR/CVR/ACOS 由 曝光/点击/订单/花费/销售额 推），不采信导出比率列。
@@ -934,9 +934,9 @@ def merge_perf(kw_p, st_p):
         elif not b:
             pick, src = a, '关键词层'
         else:
-            # 2026-11-03 PRD-08 首建暴露：原实现「a.orders >= b.orders 就取 a」，两侧都为 0 单时
+            # 2026-11-03 {Code} 首建暴露：原实现「a.orders >= b.orders 就取 a」，两侧都为 0 单时
             # 恒取关键词层 —— 而 0 单词通常只出现在搜索词层，导致**花费/曝光/点击被清零**，
-            # 「高花费零单词」在词库里显示 $0，否词候选判断直接失真（PRD-08 实测 9 个高花费零单词）。
+            # 「高花费零单词」在词库里显示 $0，否词候选判断直接失真（{Code} 实测 9 个高花费零单词）。
             # 修法：订单相同时取花费更大的一侧（仍不跨层相加，保持「不重复计」口径）。
             pick, src = ((a, '关键词层') if num(a.get('spends')) >= num(b.get('spends'))
                          else (b, '搜索词层'))
@@ -975,7 +975,7 @@ def norm_tag(tag):
     """把 ERP 词标签规范化成可读值。
 
     原始形态 `|1精准||1-50|`：先按 `|` 拆段、丢空段再拼，否则会留下 `精准//1-50`
-    这种双斜杠（2026-11-02 PRD-02 本品 ERP 接入时发现）。
+    这种双斜杠（2026-11-02 {Code} 本品 ERP 接入时发现）。
     """
     s = (tag or '').strip()
     if not s:
@@ -1192,7 +1192,7 @@ def _decide(row):
                          '属主动策略暂缓（筛本列用关键词：策略性暂缓），非规则误判，放量时优先复活' % (
                              int(o), sp, sa, ('%.0f%%' % acos) if sa else '无'))
             else:
-                # 2026-11-03 PRD-07 首建暴露：原实现只在「自己已出单」时才是补这句，导致
+                # 2026-11-03 {Code} 首建暴露：原实现只在「自己已出单」时才是补这句，导致
                 # 无出单的策略性排除词（如 chain belt 月搜 30,894）判定依据里没有任何
                 # 「策略性暂缓」字样 —— 用户按规则去剔除页筛「策略性暂缓」批量复活时会漏掉它们。
                 extra = '；属主动策略暂缓（筛本列用关键词：策略性暂缓），非规则误判，放量时优先复活'
@@ -1201,7 +1201,7 @@ def _decide(row):
             return ('', '不投', 'P2', h, '暂不否词，先复核',
                     '实证冲突：规则判为「%s」，但自己14天已出 %d 单 / 花费 $%.2f —— '
                     '直接否定会杀掉已出单词，先留住观察' % (row.get('rel_reason') or '剔除', int(o), sp))
-        # 2026-11-02 新增（PRD-02 接入本品 ERP 后暴露）：ERP 对**本品**的词标签是「1精准 / 2相关」，
+        # 2026-11-02 新增（{Code} 接入本品 ERP 后暴露）：ERP 对**本品**的词标签是「1精准 / 2相关」，
         # 但本地形态排除规则把它判剔除 → 规则误杀嫌疑。典型误杀：`baby proof wall anchor`、
         # `dresser secure to wall`、`loft bed wall anchor`（本品自然排名 23–51，明确是本品词）。
         # 处理：不剔除，降 P2 + 标注待复核，交人工裁决；只对**非策略性排除**生效
@@ -1217,7 +1217,7 @@ def _decide(row):
     # --- 已亏损：先处置 ---
     # 2026-11-02 补（硬规则「剔除页不得出现自己已出单的词」）：
     # 原逻辑只在 rel∈(核心,高) 时保 P2，相关度「中」的亏损词会直接落到「否词或暂停」——
-    # 实测 PRD-01 的 `men's boots`（7 单 / $448.93，ACOS 57%）与 `hiking boots`（1 单，ACOS 85%）
+    # 实测 {Code} 的 `men's boots`（7 单 / $448.93，ACOS 57%）与 `hiking boots`（1 单，ACOS 85%）
     # 就是这样被判剔除的。否定词一加就杀不回来，故只要自己 14 天有出单，一律保 P2 降Bid观察。
     if h == '亏损':
         note = '14天 %d 单 ACOS %.0f%% 已亏' % (int(o), acos)
@@ -1253,7 +1253,7 @@ def _decide(row):
     if bo > 0:
         note = (note + '；' if note else '') + '对标14天 %d 单 / $%.0f' % (int(bo), bs)
 
-    # 无出单档位阈值（2026-11-02 依据 PRD-03 基线 1768 词标定，见 SKILL 版本记录）
+    # 无出单档位阈值（2026-11-02 依据 {Code} 基线 1768 词标定，见 SKILL 版本记录）
     if rel == '核心':
         if sv >= 1000:
             p, m, l, a = 'P0', '精确', 'A精准', '核心大词，搜索量 %.0f' % sv
@@ -1338,7 +1338,7 @@ def decide(row):
         if caps:
             p = cap_to
             note = (note + '；' if note else '') + '；'.join(caps)
-        # 2026-11-02 新增（PRD-02 本品 ERP 接入后暴露）：ERP 对本品标「弃置」= 本品**曾投过并主动放弃**。
+        # 2026-11-02 新增（{Code} 本品 ERP 接入后暴露）：ERP 对本品标「弃置」= 本品**曾投过并主动放弃**。
         # 弃置原因不明（预算/断货/ACOS/季节性改版），因此不自动否决已判出的 P0/P1，
         # 但必须在判定依据里留痕 —— 否则会重复投一个已经被放弃过的词，且不知道上次为什么放弃。
         if '弃置' in (row.get('erp_tag') or ''):

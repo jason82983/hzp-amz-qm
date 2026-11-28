@@ -90,12 +90,12 @@ def translate(kw):
     words = [w for w in re.split(r"[^a-z0-9']+", k) if w]
     if not words:
         return ''
-    # 分段拼接（2026-11-03 PRD-14 首建修）：原实现「双词组合先命中就返回」，
+    # 分段拼接（2026-11-03 {Code} 首建修）：原实现「双词组合先命中就返回」，
     # 会把 `turtle solar lights outdoor garden` 译成「太阳能灯」——主语乌龟被丢掉，
-    # 属于「拼出误导性中文」，与 PRD-08 立的「宁可空着」原则相悖。
+    # 属于「拼出误导性中文」，与 {Code} 立的「宁可空着」原则相悖。
     # 现改为「短语优先 + 逐词」的贪心分段：从左到右，先试双词短语，再试单词，
     # 只要有一段不认识就整句返回 ''（宁空不错）；能切全程才拼接。
-    # PRD-14 实测：覆盖率不变（73.2%），P1 覆盖 88.2%→93.4%，
+    # {Code} 实测：覆盖率不变（73.2%），P1 覆盖 88.2%→93.4%，
     # 且 `sea turtle gifts for women` = 「海龟礼物女士」而不是只剩「海龟」。
     parts = []
     i, n = 0, len(words)
@@ -122,8 +122,8 @@ def translate(kw):
     return ''.join(parts)
 
 
-# ---------------- 礼品/纪念/职业致敬类补充词表（2026-11-03 PRD-08 首建补）----------------
-# 起因：PRD-08（退休纪念天使雕塑）全库中文释义覆盖仅 5.4%、P0 只有 47%，原因是上方词表全部围绕
+# ---------------- 礼品/纪念/职业致敬类补充词表（2026-11-03 {Code} 首建补）----------------
+# 起因：{Code}（退休纪念天使雕塑）全库中文释义覆盖仅 5.4%、P0 只有 47%，原因是上方词表全部围绕
 # 裤链/腰带/鞋类，retirement / angel / figurine / teacher 这些高频词一个都不认识，
 # translate() 又「有一个词不认识就整词返回 ''」。此块只补**通用礼品与场景词**，
 # 不涉产品判断，命中即填、不命中仍留空（宁可空着，也不拼出误导性中文）。
@@ -194,11 +194,11 @@ WORD.update({
 })
 
 
-# ---------------- 乌龟太阳能/庭院装饰/太阳能灯类补充词表（2026-11-03 PRD-14 首建补）----------------
-# 起因：PRD-14（太阳能乌龟雕塑）全库中文释义覆盖仅 17.7%、P1 只有 21%，H10 Cerebro 无中文列，
+# ---------------- 乌龟太阳能/庭院装饰/太阳能灯类补充词表（2026-11-03 {Code} 首建补）----------------
+# 起因：{Code}（太阳能乌龟雕塑）全库中文释义覆盖仅 17.7%、P1 只有 21%，H10 Cerebro 无中文列，
 # 上方词表围绕裤链/鞋类/退休雕塑，turtle / solar / garden decor / planter 等一个都不认识。
 # 此块只补**庭院装饰与太阳能场景的通用词根**，不涉产品判定；命中即填、不命中仍留空
-# （沿用 PRD-08 原则：宁可空着，也不拼出误导性中文）。实测覆盖：全库 17.7%→73.2%、P0 100%、P1 88.2%、P2 82.6%。
+# （沿用 {Code} 原则：宁可空着，也不拼出误导性中文）。实测覆盖：全库 17.7%→73.2%、P0 100%、P1 88.2%、P2 82.6%。
 STOP.update(set(['a', 'an', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'with', 'without', 'by', 'for', 'from', 'up', 'under', 'over', 'who', 'that', 'their', 'has', 'have', 'is', 'are', 'be', 'can', 'me', 'out', 'two', 'one', 'most', 'ever', 'last', 'same', 'next', 'like', 'd', 's', 'n', 'de', 'la', 'el', 'las', 'os', 'cor', 'decir', 'para', 'con', '25', '50', '60', '20', '30', '40', '70', '80', '10', '5', '35', '65', '2024', '2025', '2026', '70s', '40s', '30s', '70th', 'years', 'dollars', 'dollar', 'day', 'days', 'ideas', 'idea', 'everything', 'things', 'stuff', 'items', 'goods', 'products', 'amazon', 'prime', 'deals', 'sale', 'delivery', 'clearance', 'return', 'tomorrow', 'delivery', 'overnight', 'minute', 'first', 'number', 'numbers']))
 PHRASE.update({
     'solar light': '太阳能灯', 'solar lights': '太阳能灯', 'solar lights outdoor': '户外太阳能灯',
@@ -242,7 +242,7 @@ WORD.update({
     'bed': '床', 'household': '家居', 'display': '展示',
     'table': '桌', 'top': '顶部', 'turtle': '乌龟',
     'turtles': '乌龟', 'tortoise': '陆龟', 'tortoises': '陆龟',
-    # 2026-11-03 PRD-14 修：不收 'sea'（海）—— 逐词拼接会得到「海乌龟」，
+    # 2026-11-03 {Code} 修：不收 'sea'（海）—— 逐词拼接会得到「海乌龟」，
     # 去掉后 `sea turtle` 走短语兜底得「海龟」，与 PHRASE 里的口径一致。
     'tortuga': '乌龟', 'tortugas': '乌龟', 'shell': '龟壳',
     'animal': '动物', 'animals': '动物', 'bird': '鸟',

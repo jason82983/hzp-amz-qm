@@ -27,14 +27,14 @@ ACOS 远优于大词。phrase 匹配**要求词序连续**，所以投放端仍�
 
 用法::
 
-    python root_combo.py --csv "<14天搜索词.csv>" --code PRD-01 \
+    python root_combo.py --csv "<14天搜索词.csv>" --code {Code} \
         --gross-profit 12.16 --target-acos 30
 
-    python root_combo.py --csv "..." --code PRD-01 --gross-profit 12.16 --target-acos 30 \
+    python root_combo.py --csv "..." --code {Code} --gross-profit 12.16 --target-acos 30 \
         --out-dir "<06_SKILL分析报告/6-5-1_广告直操运营>" --html
 
     # 调阈值试算，不落盘
-    python root_combo.py --csv "..." --code PRD-01 --min-queries 2 --dry-run
+    python root_combo.py --csv "..." --code {Code} --min-queries 2 --dry-run
 """
 
 from __future__ import annotations
@@ -291,7 +291,7 @@ def gate(c, args, bench, excluded, bench_keys):
     if c["orders"] < args.min_orders:
         fails.append("订单<{}（实际{:.0f}）".format(args.min_orders, c["orders"]))
     # ACOS 门（唯一转化效率门，取代 CPA/毛利门）：同时受「目标 ACoS」与「大词 ACoS × 系数」约束，取严。
-    # 注意：这里的判据**不是 CPC**。PRD-01 实测宽楦族 CPC $2.05 反而高于大词 $1.42，但 ACOS 15.4% 远优于 37.3%，
+    # 注意：这里的判据**不是 CPC**。{Code} 实测宽楦族 CPC $2.05 反而高于大词 $1.42，但 ACOS 15.4% 远优于 37.3%，
     # 「大词贵」的本质是 CPC×转化差，不是单纯 CPC 高。用 CPC 做门会漏掉全部正确答案。
     if c["acos"] is None:
         fails.append("无销售额（ACOS 不可算）")

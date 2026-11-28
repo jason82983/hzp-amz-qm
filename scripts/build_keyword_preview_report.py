@@ -145,7 +145,7 @@ def render_empirical(candidates, by_keyword, source_name, row_count, date_range)
 <h2>搜索词实绩候选（优先用于小预算精准验证）</h2>
 <p class='sub'>来源：{html.escape(source_name)}；美国日期 {html.escape(date_range[0])} 至 {html.escape(date_range[1])}；报告明细 {row_count} 行。相同实际搜索词忽略大小写及多余空格合并，跨活动/匹配方式累加。</p>
 <div class='table-wrap'><table><thead><tr><th>排序</th><th>实际搜索词</th><th>映射中文</th><th>所属L1</th><th>点击</th><th>订单</th><th>花费</th><th>销售额</th><th>汇总ACOS</th><th>来源行</th></tr></thead><tbody>{''.join(body)}</tbody></table></div>
-<div class='note'><strong>实证筛选：</strong>至少5次点击且产生订单；按汇总 ACOS 升序、订单数降序、点击数降序。仅与 PRD-10 产品本体及购买意图匹配的实际搜索词作为精准验证优先项。低样本、高ACOS或意图偏离词应降级/排除；历史表现不保证复现，历史 CPC 不作为基础 Bid。</div>"""
+<div class='note'><strong>实证筛选：</strong>至少5次点击且产生订单；按汇总 ACOS 升序、订单数降序、点击数降序。仅与 {Code} 产品本体及购买意图匹配的实际搜索词作为精准验证优先项。低样本、高ACOS或意图偏离词应降级/排除；历史表现不保证复现，历史 CPC 不作为基础 Bid。</div>"""
 
 
 def render_section(title, subtitle, rows, color):

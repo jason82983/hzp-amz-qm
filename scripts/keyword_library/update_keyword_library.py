@@ -7,15 +7,15 @@ JSON 覆盖排名/实证字段，产出更新后的主库 + 一份变更记录�
 
 用法（示例）：
   # 1) 只看有哪些新文件、会新增多少词（不写任何文件）
-  python update_keyword_library.py --code PRD-03 \
-      --lib "E:/.../09_广告日志/01 词库管理/PRD-03_初始词库.xlsx" \
+  python update_keyword_library.py --code {Code} \
+      --lib "E:/.../09_广告日志/01 词库管理/{Code}_初始词库.xlsx" \
       --src-dir "E:/.../09_广告日志/01 词库管理/词库更新-来源文件" \
       --state "E:/.../09_广告日志/01 词库管理/.kwlib_update_state.json" \
       --dry-run
 
   # 2) 正式更新（可同时带领星补数）
-  python update_keyword_library.py --code PRD-03 --lib ... --src-dir ... \
-      --lx-json "_tmp/lx_kw_PRD-03_20261102.json" \
+  python update_keyword_library.py --code {Code} --lib ... --src-dir ... \
+      --lx-json "_tmp/lx_kw_{Code}_20261102.json" \
       --target-acos 30 --breakeven-acos 51 --price 15.99
 
 设计要点（写给下一个人）
@@ -352,7 +352,7 @@ def merge_raw(files):
 
     2026-11-02：ERP「排名范围」导出分两池 —— 本品（own_erp，写本品排名 + ERP词标签）
     与对标（erp，写对标排名）。沿用同一 read_raw 解析器，只在归类时分流，
-    否则本品 mtime 更新会把对标排名整列覆盖掉（A1 V002 就是这么错的）。
+    否则本品 mtime 更新会把对标排名整列覆盖掉（{Code} V002 就是这么错的）。
     """
     merged = {k: {} for k in ('erp', 'own_erp', 'h10', 'kw', 'st')}
     stats = collections.Counter()
@@ -780,7 +780,7 @@ def fmt(v):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='651 指令 24：词库增量更新')
-    ap.add_argument('--code', required=True, help='产品代码，如 PRD-03')
+    ap.add_argument('--code', required=True, help='产品代码，如 {Code}')
     ap.add_argument('--name', default='', help='产品简称（元数据）')
     ap.add_argument('--lib', required=True, help='主库 xlsx，或直接传 09_广告日志/01 词库管理 目录'
                                                  '（传目录时自动取 <Code>_V###_初始词库*.xlsx 中版本号最大的那份）')

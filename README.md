@@ -15,13 +15,18 @@
 | 事实层 | 店铺常量、产品清单、ASIN / SKU、Portfolio、各产品现态 | 本地 `LOCAL_CONTEXT.md` | ❌ 不入库 |
 | 生成器 | 从产品根目录扫描出事实层 | `scripts/bootstrap_local.py` | ✅ 只公开代码 |
 
-规则层用占位符引用事实层：`PRD-01`（产品代码）、`STORE-A`（店铺）、`B0MASK0001`（ASIN）、`{PRODUCT_ROOT}`（根路径）、`MASKED-TOKEN-001`（文档 token）。
+规则层用占位符引用事实层：`{Code}`（产品代码，`{Code-1}`／`{Code-2}` 表示同一句里的不同产品）、`STORE-A`（店铺）、`B0MASK0001`（ASIN）、`{PRODUCT_ROOT}`（根路径）、`MASKED-TOKEN-001`（文档 token）。
+
+**本仓库没有任何产品。** 产品清单由你自己的产品文件夹决定：新建或复制一个文件夹进去，跑一次生成器，私有事实就有了。
 
 ---
 
 ## 二、快速开始
 
 ```bash
+# 0. 先放产品：新建或复制一份文件夹到 <根>/03_已上架产品/（模板见 templates/PRODUCT_FOLDER/）
+#    目录名建议「<Code> 中文名」，内含 <Code>_00_产品固定信息.md 与 <Code>_00_AI记忆卡.md
+
 # 1. 生成本地事实层（只读你的产品档案，不写任何原文件）
 python scripts/bootstrap_local.py --root "/path/to/产品目录根"
 
@@ -48,6 +53,7 @@ scripts/
   ...                           数据导出、日志构建、报表生成
 templates/
   LOCAL_CONTEXT.template.md     事实层结构与字段契约
+  PRODUCT_FOLDER/               产品文件夹模板（复制到产品根即可接入新产品）
 agents/                         子代理定义
 ```
 
@@ -62,7 +68,20 @@ agents/                         子代理定义
 
 ---
 
-## 五、本仓库不含什么
+## 五、新产品怎么接
+
+| 步 | 动作 | 结果 |
+|---|---|---|
+| 1 | 新建目录 `<根>/03_已上架产品/<Code> 中文名/`，或直接复制 `templates/PRODUCT_FOLDER/` | 目录与两个骨架文件就位 |
+| 2 | 改文件名里的 `<Code>`、填 `_00_产品固定信息.md` | 生成器能解析代码、ASIN、店铺、Portfolio |
+| 3 | 跑 `bootstrap_local.py --root <根>` | `LOCAL_CONTEXT.md` 出现该产品；未填字段标 `MISSING` |
+| 4 | 按提示补 `MISSING` 后重跑 | 缺项归零，规则层即可正常引用 |
+
+生成器同时扫描 `03_已上架产品` 与 `00_OtherSPro`；空目录、只有文件夹没有档案、档案字段不全，三种情况都能识别并给出对应提示。
+
+---
+
+## 六、本仓库不含什么
 
 - 真实产品名、品类专名（已泛化为「示例靴类A」「示例配件A」等）
 - 店铺名、`sid` / `profile_id` / `store_id` / 优麦云店铺号
@@ -72,7 +91,7 @@ agents/                         子代理定义
 
 ---
 
-## 六、来源与演进
+## 七、来源与演进
 
 规则来自长期实际运营的逐版迭代：`references/` 只保留**现行**规格与架构；历史版本与逐版差异留在本地，用于追溯方法论演进，不随仓库发布。
 
