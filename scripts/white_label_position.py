@@ -16,7 +16,7 @@
   曾把 Columbia / KEEN / BRUNO MARC 全判成白牌（2026-11-05 实测），已废弃。
 
 用法：
-    py white_label_position.py --dir "<快照目录>" --ours B0MASK0016,B0MASK0028 --own-brand ZYWUZ
+    py white_label_position.py --dir "<快照目录>" --ours B0MASK0016,B0MASK0028 --own-brand BRAND-A
     py white_label_position.py --raw zg_raw.json --t2 "Dannto,LeIsfIt" --dry-run
 """
 import argparse
