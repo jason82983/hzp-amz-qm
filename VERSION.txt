@@ -1,0 +1,6 @@
+name: hzp-amz-wb-6-5-1-advertising-direct-operation
+version: 1.0.0
+spec: 651广告技能说明_改写版(73)
+architecture: ai架构思路 第22版
+exported: 2026-11-28
+license: 仅供学习参考

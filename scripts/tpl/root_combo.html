@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{CODE}} 词根组合泛打方案 · 用 2–3 词属性组合解决大词贵、小词无量</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e5e8ee;--ink:#101828;--ink2:#475467;--muted:#98a2b3;
+--accent:#0f4c81;--red:#c0392b;--grn:#0f7b52;--amber:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.7;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+header{border-bottom:2px solid var(--accent);padding-bottom:18px;margin-bottom:24px}
+h1{font-size:23px;margin:0 0 10px;letter-spacing:-.3px}
+.meta{color:var(--muted);font-size:12px;line-height:1.9}
+.meta b{color:var(--ink2);font-weight:600}
+.idline{display:inline-block;background:#eef3f9;color:var(--accent);border-radius:5px;padding:3px 10px;
+font-size:12px;font-weight:650;margin-bottom:10px;letter-spacing:.2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 26px;margin-bottom:18px}
+h2{font-size:16.5px;margin:0 0 6px;letter-spacing:-.2px}
+h2 .n{color:var(--accent);font-weight:700;margin-right:8px}
+h3.sub{font-size:13.5px;margin:22px 0 8px;font-weight:650;color:var(--ink2)}
+.section-note{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+p{margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 4px}
+th{text-align:left;font-weight:600;color:var(--ink2);background:#f8fafc;border-bottom:1px solid var(--line);
+padding:8px 10px;font-size:11.5px;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #f1f3f7;vertical-align:top}
+tr:hover td{background:#fbfcfe}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 4px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fcfdfe}
+.kpi .l{color:var(--muted);font-size:11.5px;margin-bottom:4px}
+.kpi .v{font-size:19px;font-weight:680;letter-spacing:-.4px}
+.kpi .s{color:var(--muted);font-size:11px;margin-top:2px}
+.kpi.good .v{color:var(--grn)}.kpi.bad .v{color:var(--red)}.kpi.warn .v{color:var(--amber)}
+.gate{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+.gate .g{border-left:3px solid var(--accent);background:#fafcff;padding:10px 14px;border-radius:0 6px 6px 0}
+.gate .g b{display:block;font-size:12.5px;margin-bottom:2px}
+.gate .g span{color:var(--ink2);font-size:12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin-bottom:6px}
+.risk{color:var(--red)}.ok{color:var(--grn)}
+.todo{color:var(--muted);font-style:italic}
+footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;line-height:1.9}
+code{background:#f3f5f9;border-radius:3px;padding:1px 5px;font-size:12px;
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="idline">{{CODE}} ｜ 指令 32 · 词根组合泛打方案 ｜ 版本 {{VERSION}} ｜ 生成 {{GENERATED}}（GMT+8）</div>
+  <h1>词根组合泛打：用 2–3 词属性组合，解决「大词贵、小词无量」</h1>
+  <div class="meta">
+    <b>数据窗口</b> {{WINDOW}} ｜ <b>源文件</b> {{SOURCE}}<br>
+    <b>搜索词总量</b> {{N_TERMS}} 个（含零单） ｜ <b>入池词根族</b> {{N_CLANS}} 个 ｜ <b>去冗余剔除</b> {{N_DROPS}} 个<br>
+    <b>判门阈值</b> {{THRESHOLD}}
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">01</span>当前结论</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="l">大词基准（对标）</div><div class="v" style="font-size:13px">{{BENCH_TERM}}</div>
+      <div class="s">CPC ${{BENCH_CPC}} · ACOS {{BENCH_ACOS}} · CVR {{BENCH_CVR}}</div></div>
+    <div class="kpi bad"><div class="l">大词曝光（占全量）</div><div class="v">{{BENCH_IMP}}</div><div class="s">钱主要烧在这里</div></div>
+    <div class="kpi good"><div class="l">入池词根族</div><div class="v">{{N_CLANS}}</div><div class="s">ACOS 全部优于大词</div></div>
+    <div class="kpi"><div class="l">每组建议词数</div><div class="v" id="pickn">—</div><div class="s">见第 06 节</div></div>
+  </div>
+  {{CONCLUSION}}
+</section>
+
+<section>
+  <h2><span class="n">02</span>方法与七道门（全部可复算）</h2>
+  <p class="section-note">每一步都能用第 07 节的组合明细 CSV 复算，没有一个数字是估的。</p>
+  <div class="gate">
+    <div class="g"><b>门 1 · 相邻共现</b><span>只取原查询里连续出现的 2–3 词，且首尾不得是介词。跨词拼出来的组合 phrase 投不出去。</span></div>
+    <div class="g"><b>门 2 · 属性 × 品类</b><span>必须同时命中 ≥1 个属性词（宽楦/保暖/场景/人群）和 ≥1 个品类词，纯介词组合直接剔。</span></div>
+    <div class="g"><b>门 3 · 覆盖查询数</b><span>同族至少覆盖 3 个不同查询——这是「小词是否真能凑出量」的唯一硬判据。</span></div>
+    <div class="g"><b>门 4 · 转化证据</b><span>族级聚合订单 ≥2。单个查询 0 单也算，只要它有共同词根的姐妹查询出过单。</span></div>
+    <div class="g"><b>门 5 · ACOS 双门（取严）</b><span>ACOS 必须同时 ≤ 目标 ACoS 与「大词 ACoS × 0.70」。这是把大词踢出去的关键门。</span></div>
+    <div class="g"><b>门 6 · 非大词本体</b><span>词根集合等于大词本身的族不归本指令，留给 A/B 层现役活动，避免自竞。</span></div>
+    <div class="g"><b>门 7 · 去冗余</b><span>2 词族若被某个 3 词族完全覆盖且订单无增量，剔除 2 词族。</span></div>
+  </div>
+  <p><b>为什么不用 CPC 做门：</b>本品实测宽楦族 CPC 反而<b>高于</b>大词，但 ACOS 只有大词的三分之一。「大词贵」的本质是 <code>CPC × 转化率差 = ACOS 高</code>，不是单纯单价高。用 CPC 做门会把全部正确答案筛掉——这是本条规则与直觉相反、必须记住的一点。</p>
+</section>
+
+<section>
+  <h2><span class="n">03</span>为什么按「词根集合」归并、而不是按短语逐条判</h2>
+  <p><code>boots wide width</code> / <code>wide winter boots</code> / <code>winter boots wide</code> 是同一组词根的三种词序。逐条判，每条都只有 1–4 单、看起来全部不达标；按族归并后是一个有十几单、ACOS 远优于大词的池子。</p>
+  <p><b>分工：</b>族负责「判定与预算」，词序变体负责「落地投放」。因为短语匹配要求词序连续，一个族必须投多个变体才能吃满长尾。</p>
+  <h3 class="sub">跨族冲突消解</h3>
+  <p>同一活动内，短词的短语覆盖面若已被长词的并集完全包含，它就是纯重复投喂——删掉不损失任何流量，还能避免同一批查询在两个词上互相抬价。本次剔除 {{N_DROPS}} 个族级冗余、活动内词级冲突见第 06 节。</p>
+</section>
+
+<section>
+  <h2><span class="n">04</span>入池词根族（按订单降序）</h2>
+  <p class="section-note">「优于大词」= 该族 ACOS 相对大词 ACOS 的降幅。绿字即优于大词。</p>
+  {{T_CLANS}}
+</section>
+
+<section>
+  <h2><span class="n">05</span>族内投放词（Phrase 变体）</h2>
+  <p class="section-note">每个族列出建议实际投放的短语。族内某些变体 0 单是正常的——族级出单已证明这组词根有转化力，phrase 会把它周边的长尾一起带进来。</p>
+  {{T_PHRASES}}
+</section>
+
+<section>
+  <h2><span class="n">06</span>活动配置（一个泛词活动专打）</h2>
+  {{CONFIG}}
+</section>
+
+<section>
+  <h2><span class="n">07</span>被剔除与临界候选（复核用）</h2>
+  <h3 class="sub">7.1 被去冗余剔除的族</h3>
+  {{T_DROPS}}
+  <h3 class="sub">7.2 临界候选（只差一道门，调阈值即可入池）</h3>
+  {{T_NEAR}}
+</section>
+
+<section>
+  <h2><span class="n">08</span>风险、例外与待决</h2>
+  {{RISKS}}
+  <h3 class="sub">待用户决定</h3>
+  {{TODOS}}
+</section>
+
+<footer>
+  {{CODE}} · 指令 32 · 版本 {{VERSION}} · 生成 {{GENERATED}}（GMT+8）<br>
+  本报告只读本地搜索词数据、不连接广告接口，不构成执行授权。落地另走指令 6/7 或强制安全门。
+</footer>
+</div>
+<script>
+(function(){
+  var n=document.querySelectorAll('#cfg-picks tr').length-1;
+  var el=document.getElementById('pickn');
+  if(el&&n>0){el.textContent=n;}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{CODE}} 白牌定位判断 · 热销榜 × 新品榜</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e5e8ee;--ink:#101828;--ink2:#475467;--muted:#98a2b3;
+--accent:#0f4c81;--red:#c0392b;--grn:#0f7b52;--amber:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.7;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+header{border-bottom:2px solid var(--accent);padding-bottom:18px;margin-bottom:24px}
+h1{font-size:23px;margin:0 0 10px;letter-spacing:-.3px}
+.meta{color:var(--muted);font-size:12px;line-height:1.9}
+.meta b{color:var(--ink2);font-weight:600}
+.idline{display:inline-block;background:#eef3f9;color:var(--accent);border-radius:5px;padding:3px 10px;
+font-size:12px;font-weight:650;margin-bottom:10px;letter-spacing:.2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 26px;margin-bottom:18px}
+h2{font-size:16.5px;margin:0 0 6px;letter-spacing:-.2px}
+h2 .n{color:var(--accent);font-weight:700;margin-right:8px}
+h3.sub{font-size:13.5px;margin:22px 0 8px;font-weight:650;color:var(--ink2)}
+.section-note{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+p{margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 4px}
+th{text-align:left;font-weight:600;color:var(--ink2);background:#f8fafc;border-bottom:1px solid var(--line);
+padding:8px 10px;font-size:11.5px;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #f1f3f7;vertical-align:top}
+tr:hover td{background:#fbfcfe}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 4px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fcfdfe}
+.kpi .l{color:var(--muted);font-size:11.5px;margin-bottom:4px}
+.kpi .v{font-size:19px;font-weight:680;letter-spacing:-.4px}
+.kpi .s{color:var(--muted);font-size:11px;margin-top:2px}
+.kpi.good .v{color:var(--grn)}.kpi.bad .v{color:var(--red)}.kpi.warn .v{color:var(--amber)}
+.gate{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:12px 0}
+.gate .g{border-left:3px solid var(--accent);background:#fafcff;padding:10px 14px;border-radius:0 6px 6px 0}
+.gate .g b{display:block;font-size:12.5px;margin-bottom:2px}
+.gate .g span{color:var(--ink2);font-size:12px}
+.badge{display:inline-block;border-radius:5px;padding:2px 9px;font-size:12px;font-weight:650}
+.badge.t1{background:#eef2ff;color:#3538cd}
+.badge.t2{background:#ecfdf3;color:#027a48}
+.badge.t3{background:#fef3f2;color:#b42318}
+.badge.type{background:#0f4c81;color:#fff;font-size:13px;padding:4px 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin-bottom:6px}
+.risk{color:var(--red)}.ok{color:var(--grn)}
+footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;line-height:1.9}
+code{background:#f3f5f9;border-radius:3px;padding:1px 5px;font-size:12px;
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.quote{background:#fafcff;border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="idline">{{CODE}} ｜ 指令 35 · 白牌定位判断 ｜ 版本 {{VERSION}} ｜ 生成 {{GENERATED}}（GMT+8）</div>
+  <h1>白牌定位：这个类目给不给白牌机会，机会在哪一档</h1>
+  <div class="meta">
+    <b>类目</b> {{LABEL}}（节点 <code>{{NODE}}</code>）｜ <b>榜单</b> 热卖榜 {{N_BS}} 项 ＋ 新品榜 {{N_NR}} 项<br>
+    <b>快照</b> {{SNAPSHOT}} ｜ <b>抓取</b> {{FETCHED}}<br>
+    <b>分档口径</b> T1 公众品牌 / T2 跨境头部 / T3 白牌（清单 {{T1_COUNT}} + {{T2_COUNT}} 条，命中 T1 {{HIT_T1}} 项、T2 {{HIT_T2}} 项）
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">01</span>当前结论</h2>
+  <div class="kpis">
+    <div class="kpi {{KPI_BEST_CLS}}"><div class="l">白牌天花板（热卖榜）</div><div class="v">{{T3_BS_BEST}}</div><div class="s">白牌最好名次</div></div>
+    <div class="kpi"><div class="l">白牌份额（热卖榜）</div><div class="v">{{T3_BS_SHARE}}</div><div class="s">{{T3_BS_N}} / {{N_BS}} 项</div></div>
+    <div class="kpi"><div class="l">白牌天花板（新品榜）</div><div class="v">{{T3_NR_BEST}}</div><div class="s">新品是白牌唯一入口</div></div>
+    <div class="kpi {{KPI_OURS_CLS}}"><div class="l">我方在榜</div><div class="v">{{OURS_RANK}}</div><div class="s">{{OURS_NOTE}}</div></div>
+  </div>
+  {{CONCLUSION}}
+</section>
+
+<section>
+  <h2><span class="n">02</span>数据源与分档口径</h2>
+  <p class="section-note">榜单是亚马逊官方 Best Sellers / New Releases 页面，链接固定、内容每日滚动；原始 HTML 与解析件已归档，可复查。</p>
+  <table>
+    <tr><th>项</th><th>值</th></tr>
+    <tr><td>类目 / 节点</td><td>{{LABEL}} ｜ <code>{{NODE}}</code></td></tr>
+    <tr><td>热卖榜 URL</td><td style="word-break:break-all">{{URL_BS}}</td></tr>
+    <tr><td>新品榜 URL</td><td style="word-break:break-all">{{URL_NR}}</td></tr>
+    <tr><td>快照目录</td><td style="word-break:break-all"><code>{{SNAPSHOT_DIR}}</code></td></tr>
+    <tr><td>抓取时刻</td><td>{{FETCHED}}</td></tr>
+    <tr><td>抓取方式</td><td><code>scripts/zg_rank_snapshot.py</code>（Playwright + 本机 Chrome，普通抓取会丢评分与评论数）</td></tr>
+    <tr><td>规模</td><td>热卖榜 {{N_BS}} 项 ＋ 新品榜 {{N_NR}} 项</td></tr>
+  </table>
+  <h3 class="sub">三层分档的定义</h3>
+  <ul>
+    <li><span class="badge t1">T1 公众品牌</span> 有线下渠道或大众认知的国际品牌（Columbia / KEEN / Merrell / Timberland / New Balance 等 {{T1_COUNT}} 条内置清单）。</li>
+    <li><span class="badge t2">T2 跨境头部</span> 在亚马逊该类目里已做出规模的中国卖家品牌（NORTIV 8 / ALEADER / DREAM PAIRS / WHITIN 等 {{T2_COUNT}} 条内置清单）。<b>它们是白牌做起来之后的形态，本报告的天花板样本。</b></li>
+    <li><span class="badge t3">T3 白牌</span> 不在 T1/T2 的其余品牌，含标题首词为通用词的裸标题。</li>
+  </ul>
+  <div class="quote"><b>判档只认清单，不认次数。</b>「出现次数 ≤2 就算白牌」的初版判据已被实测推翻——30 项切片里 Columbia、KEEN、ALEADER 本就只出现 1~2 次，会被整片判成白牌；「评论多就算品牌货」同样不成立（Mishansha 10,839 评论、WHITIN 6,627 评论都是白牌做起来的爆款）。评论与次数只做事后校验。</div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>两榜结构总览</h2>
+  <p class="section-note">两个 Spearman 决定这个类目拼的是什么：价格还是评论。<b>名次数字越小越靠前</b>，所以 ρ(评论,名次) 为负＝评论越多排名越前。</p>
+  <table>
+    <tr><th>指标</th><th class="num">热卖榜</th><th class="num">新品榜</th></tr>
+    <tr><td>项数</td><td class="num">{{N_BS}}</td><td class="num">{{N_NR}}</td></tr>
+    <tr><td>价格 中位 / 均值</td><td class="num">{{BS_PRICE_MED}} / {{BS_PRICE_MEAN}}</td><td class="num">{{NR_PRICE_MED}} / {{NR_PRICE_MEAN}}</td></tr>
+    <tr><td>价格 区间</td><td class="num">{{BS_PRICE_RANGE}}</td><td class="num">{{NR_PRICE_RANGE}}</td></tr>
+    <tr><td>≤$50 占比</td><td class="num">{{BS_LE50}}</td><td class="num">{{NR_LE50}}</td></tr>
+    <tr><td>≤$60 占比</td><td class="num">{{BS_LE60}}</td><td class="num">{{NR_LE60}}</td></tr>
+    <tr><td>评论 中位 / 区间</td><td class="num">{{BS_REV_MED}} ｜ {{BS_REV_RANGE}}</td><td class="num">{{NR_REV_MED}} ｜ {{NR_REV_RANGE}}</td></tr>
+    <tr><td>ρ(价格, 名次)</td><td class="num">{{BS_RHO_PRICE}}</td><td class="num">{{NR_RHO_PRICE}}</td></tr>
+    <tr><td>解读</td><td>{{BS_RHO_PRICE_READ}}</td><td>{{NR_RHO_PRICE_READ}}</td></tr>
+    <tr><td>ρ(评论, 名次)</td><td class="num">{{BS_RHO_REV}}</td><td class="num">{{NR_RHO_REV}}</td></tr>
+    <tr><td>解读</td><td>{{BS_RHO_REV_READ}}</td><td>{{NR_RHO_REV_READ}}</td></tr>
+    <tr><td>宽楦标题命中</td><td class="num">{{BS_WIDE}} 项</td><td class="num">{{NR_WIDE}} 项</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">04</span>品牌三层分布</h2>
+  <p class="section-note">同一张表看两件事：T1/T2 占了多少坑位，以及 T3 挤进去的位置在哪。</p>
+  <table>
+    <tr><th>层级</th><th class="num">热卖榜 项数</th><th class="num">份额</th><th class="num">最好名次</th><th class="num">前 10</th><th class="num">价格中位</th><th class="num">评论中位</th><th class="num">宽楦命中</th></tr>
+    {{TIER_ROWS_BS}}
+  </table>
+  <table>
+    <tr><th>层级</th><th class="num">新品榜 项数</th><th class="num">份额</th><th class="num">最好名次</th><th class="num">前 10</th><th class="num">价格中位</th><th class="num">评论中位</th><th class="num">宽楦命中</th></tr>
+    {{TIER_ROWS_NR}}
+  </table>
+  <h3 class="sub">T2 跨境头部清单（白牌的天花板样本）</h3>
+  <table>
+    <tr><th class="num">榜</th><th class="num">名次</th><th>品牌</th><th>ASIN</th><th class="num">价格</th><th class="num">评论</th></tr>
+    {{T2_ROWS}}
+  </table>
+  <h3 class="sub">T3 白牌清单（含裸标题）</h3>
+  <table>
+    <tr><th class="num">榜</th><th class="num">名次</th><th>品牌</th><th>ASIN</th><th class="num">价格</th><th class="num">评论</th><th>宽楦</th><th>标题</th></tr>
+    {{T3_ROWS}}
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">05</span>白牌五锚点</h2>
+  <p class="section-note">五个数合起来回答「白牌能站到哪、要什么条件」。全部取自热卖榜（新品榜只放参照）。</p>
+  <div class="gate">
+    <div class="g"><b>① 入榜天花板</b><span>白牌最好名次 <b>{{T3_BS_BEST}}</b>，前 10 里有 <b>{{T3_BS_TOP10}}</b> 个白牌。这是白牌在这个类目的物理上限。</span></div>
+    <div class="g"><b>② 份额</b><span>白牌占 <b>{{T3_BS_SHARE}}</b>（{{T3_BS_N}}/{{N_BS}}）；T1+T2 占 <b>{{T12_SHARE}}</b>。份额越低，越说明坑位被品牌锁死。</span></div>
+    <div class="g"><b>③ 价格带</b><span>白牌价格中位 <b>{{T3_BS_PRICE_MED}}</b>，T1 中位 <b>{{T1_PRICE_MED}}</b>、T2 中位 <b>{{T2_PRICE_MED}}</b>，全体中位 <b>{{BS_PRICE_MED}}</b>。价差决定「要不要靠低价切入」。</span></div>
+    <div class="g"><b>④ 评论门槛</b><span>在榜白牌最低 <b>{{T3_BS_REV_MIN}}</b> 评论、中位 <b>{{T3_BS_REV_MED}}</b>；T2 中位 <b>{{T2_BS_REV_MED}}</b>。这是「凑多少评论才进得去」。</span></div>
+    <div class="g"><b>⑤ 属性命中</b><span>白牌宽楦标题命中 <b>{{T3_BS_WIDE}}</b> 项 vs T2 的 <b>{{T2_BS_WIDE}}</b> 项。命中越多，说明白牌靠细分属性而非价格挤进去。</span></div>
+    <div class="g"><b>过半数分界</b><span>白牌占比首次过半的位次：<b>{{T3_MAJORITY}}</b>。为「—」说明白牌在整个切片里都到不了半数。</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">06</span>我方定位</h2>
+  <p class="section-note">我方 16 个变体逐条在两榜匹配；不在榜只代表「未进前 N」，榜单是切片、不是全量。</p>
+  {{OURS_BLOCK}}
+  <h3 class="sub">价格带与评论缺口</h3>
+  <table>
+    <tr><th>对照项</th><th class="num">数值</th><th>含义</th></tr>
+    {{OURS_GAP_ROWS}}
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">07</span>结构类型与理由</h2>
+  <p><span class="badge type">{{TYPE}}</span></p>
+  <ul>{{TYPE_REASONS}}</ul>
+  <h3 class="sub">对下游指令的方向建议</h3>
+  {{ADVICE}}
+</section>
+
+<section>
+  <h2><span class="n">08</span>我方盈利预估</h2>
+  <p class="section-note">单位经济用产品固定信息里的成本口径现算（佣金 / 到岸 / FBA），再叠上这个类目的价格带，判断「白牌这条路我们走不走得起」。</p>
+  {{PROFIT_MISSING}}
+  <div class="kpis">
+    <div class="kpi {{KPI_GP_CLS}}"><div class="l">单件毛利</div><div class="v">{{GP}}</div><div class="s">毛利率 {{GP_RATE}}</div></div>
+    <div class="kpi"><div class="l">保本 ACoS</div><div class="v">{{BE_ACOS}}</div><div class="s">＝毛利率，超过即亏</div></div>
+    <div class="kpi"><div class="l">保本 CPC（CVR 5%）</div><div class="v">{{BE_CPC5}}</div><div class="s">高于此值单均亏损</div></div>
+    <div class="kpi {{KPI_BE_CLS}}"><div class="l">当前实际 CPC 下的单均</div><div class="v">{{NOW_UNIT}}</div><div class="s">{{NOW_NOTE}}</div></div>
+  </div>
+  <h3 class="sub">单位经济拆解</h3>
+  <table>
+    <tr><th>项</th><th class="num">金额</th><th>说明</th></tr>
+    {{UNIT_ROWS}}
+  </table>
+  <h3 class="sub">不同 CPC × CVR 下的单均盈亏（每格：ACOS ｜ 单均盈亏）</h3>
+  <table>
+    <tr><th>CPC ＼ CVR</th>{{SCEN_HEAD}}</tr>
+    {{SCEN_ROWS}}
+  </table>
+  <p class="section-note">算法：ACOS ＝ CPC ÷ (CVR × 售价)；单均盈亏 ＝ 单件毛利 − CPC ÷ CVR。负数即每单净亏。</p>
+  <h3 class="sub">价格跟随情景（若跟到 T2 / T3 的价格中位）</h3>
+  <table>
+    <tr><th>情景</th><th class="num">售价</th><th class="num">单件毛利</th><th class="num">毛利率</th><th class="num">保本 ACoS</th><th class="num">保本 CPC（CVR 5%）</th><th>判断</th></tr>
+    {{PRICE_ROWS}}
+  </table>
+  {{PROFIT_NOTE}}
+</section>
+
+<section>
+  <h2><span class="n">09</span>风险与待决</h2>
+  <h3 class="sub">已知缺陷（每次都须复述）</h3>
+  <ul>
+    <li>品牌列取标题前缀，不是亚马逊真实 brand 字段；裸标题只能是近似归属。</li>
+    <li>榜单只是前 {{N_BS}}/{{N_NR}} 项切片，不代表类目全量，不能据此推算整体分布。</li>
+    <li>季节性类目在旺季前后结构会漂移，跨月对比必须重新抓取。</li>
+    <li>评论数取 <code>customerReviews</code> 链接文本，缺失时退回正文正则，可能错位，抽 3~5 条核对。</li>
+  </ul>
+  <h3 class="sub">待决（编号）</h3>
+  <ol>{{TODOS}}</ol>
+</section>
+
+<section>
+  <h2><span class="n">10</span>定价合理性范围（研究结论，非改价授权）</h2>
+  <p class="section-note">沿用两榜快照；价格锚点复用第 ③ 节，成本边界复用第 ⑧ 节单位经济。只摆锚点与可复算边界，<b>不给「应该定多少钱」的确定结论</b>——判断依据尚未定型，见本节末尾边界。</p>
+  {{PS_MISSING}}
+  <div class="kpis">
+    <div class="kpi"><div class="l">我方当前售价</div><div class="v">{{PS_OUR_PRICE}}</div><div class="s">{{PS_POSITION}}</div></div>
+    <div class="kpi"><div class="l">热卖榜价格区间</div><div class="v">{{PS_BS_RANGE}}</div><div class="s">最低 ~ 最高（榜单切片）</div></div>
+    <div class="kpi"><div class="l">成本允许的低价线</div><div class="v">{{PS_FLOOR}}</div><div class="s">毛利率 10% 反推；缺成本不算</div></div>
+  </div>
+  <h3 class="sub">价格锚点（全部来自本报告已有数据）</h3>
+  <table>
+    <tr><th>锚点</th><th class="num">价格</th><th>来源</th><th>与我方售价的关系</th></tr>
+    {{PS_ROWS}}
+  </table>
+  {{PS_CONCL}}
+  <p class="risk"><b>边界（硬）</b>：本节是研究结论，<b>不是改价授权</b>；改价唯一入口＝指令 33（<code>651，33，&lt;Code&gt;，&lt;价格&gt;</code>）。<code>(19)</code> 原文「让ai去判断决策，后面再优化判断依据」＝判断依据未定型，按 P03 / P14 不得据不完整依据出确定价格结论。本节不创建/修改任何广告实体、价格、Coupon 或 Listing。</p>
+</section>
+
+<footer>
+  {{CODE}} ｜ 指令 35 · 白牌定位判断 ｜ {{VERSION}} ｜ 生成 {{GENERATED}}<br>
+  数据源：Amazon Best Sellers + New Releases（节点 {{NODE}}）｜ 引擎：<code>scripts/white_label_position.py</code>
+</footer>
+</div>
+</body>
+</html>

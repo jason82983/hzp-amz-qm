@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{CODE}} 对标流量词全解 · {{TARGET}}</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e5e8ee;--ink:#101828;--ink2:#475467;--muted:#98a2b3;
+--accent:#0f4c81;--red:#c0392b;--grn:#0f7b52;--amber:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.7;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 80px}
+header{border-bottom:2px solid var(--accent);padding-bottom:18px;margin-bottom:24px}
+h1{font-size:23px;margin:0 0 10px;letter-spacing:-.3px}
+.meta{color:var(--muted);font-size:12px;line-height:1.9}
+.meta b{color:var(--ink2);font-weight:600}
+.idline{display:inline-block;background:#eef3f9;color:var(--accent);border-radius:5px;padding:3px 10px;
+font-size:12px;font-weight:650;margin-bottom:10px;letter-spacing:.2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 26px;margin-bottom:18px}
+h2{font-size:16.5px;margin:0 0 6px;letter-spacing:-.2px}
+h2 .n{color:var(--accent);font-weight:700;margin-right:8px}
+h3.sub{font-size:13.5px;margin:22px 0 8px;font-weight:650;color:var(--ink2)}
+.section-note{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+p{margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 4px}
+th{text-align:left;font-weight:600;color:var(--ink2);background:#f8fafc;border-bottom:1px solid var(--line);
+padding:8px 10px;font-size:11.5px;white-space:nowrap;position:sticky;top:0;z-index:1}
+td{padding:7px 10px;border-bottom:1px solid #f1f3f7;vertical-align:top}
+tr:hover td{background:#fbfcfe}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:14px 0 4px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fcfdfe}
+.kpi .l{color:var(--muted);font-size:11.5px;margin-bottom:4px}
+.kpi .v{font-size:19px;font-weight:680;letter-spacing:-.4px}
+.kpi .s{color:var(--muted);font-size:11px;margin-top:2px}
+.kpi.good .v{color:var(--grn)}.kpi.bad .v{color:var(--red)}.kpi.warn .v{color:var(--amber)}
+.badge{display:inline-block;border-radius:5px;padding:1px 7px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.b-exact{background:#ecfdf3;color:#027a48}
+.b-phrase{background:#eff8ff;color:#175cd3}
+.b-narrow{background:#fffaeb;color:#b54708}
+.b-weak{background:#f2f4f7;color:#475467}
+.b-none{background:#fef3f2;color:#b42318}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;font-weight:600}
+.t-brand{background:#f4f3ff;color:#5925dc}
+.t-neg{background:#fef3f2;color:#b42318}
+.t-ban{background:#fffaeb;color:#b54708}
+.t-tol{background:#ecfdf3;color:#027a48}
+.scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.scroll table{margin:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:0 14px;background:#fcfdfe}
+details[open]{padding-bottom:12px}
+summary{cursor:pointer;padding:11px 0;font-size:13px;font-weight:650;color:var(--accent)}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin-bottom:7px}
+.risk{color:var(--red)}.ok{color:var(--grn)}
+footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;line-height:1.9}
+code{background:#f3f5f9;border-radius:3px;padding:1px 5px;font-size:12px;
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.quote{background:#fafcff;border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0}
+.funnel td{font-variant-numeric:tabular-nums}
+.funnel tr.last td{font-weight:680;background:#f7fbf8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="idline">{{CODE}} ｜ 指令 36 · 对标流量词全解 ｜ 版本 {{VERSION}} ｜ 生成 {{GENERATED}}（GMT+8）</div>
+  <h1>对标整条链接在吃什么词，我方差多少</h1>
+  <div class="meta">
+    <b>入口 ASIN</b> <code>{{TARGET}}</code> ｜ <b>父体</b> <code>{{PARENT}}</code> ｜ <b>子体</b> {{CHILD_N}} 个（{{DIMS}}）<br>
+    <b>数据源</b> 西柚 MCP <code>get_parent_asin_keywords</code>（父体自动识别，<b>固定近 7 天</b>窗口）｜ <b>最新排名采样</b> {{SNAPSHOT_TIME}}<br>
+    <b>比对基准</b> {{OURS_SOURCE}}
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">01</span>当前结论</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="l">整链流量词</div><div class="v">{{KW_ALL}}</div><div class="s">自然 {{KW_ORG}} ／ 广告 {{KW_ADV}}</div></div>
+    <div class="kpi"><div class="l">整链流量</div><div class="v">{{TRAFFIC_ALL}}</div><div class="s">自然 {{TRAFFIC_ORG_PCT}} ／ 广告 {{TRAFFIC_ADV_PCT}}</div></div>
+    <div class="kpi {{KPI_COV_CLS}}"><div class="l">我方强覆盖</div><div class="v">{{COV_STRONG_PCT}}</div><div class="s">{{COV_STRONG_N}} 词 / 流量 {{COV_STRONG_T}}</div></div>
+    <div class="kpi bad"><div class="l">零投放词</div><div class="v">{{COV_NONE_N}}</div><div class="s">流量 {{COV_NONE_T}}</div></div>
+    <div class="kpi warn"><div class="l">真正可争取</div><div class="v">{{CAND_N}}</div><div class="s">流量 {{CAND_T}}</div></div>
+  </div>
+  {{CONCLUSION}}
+</section>
+
+<section>
+  <h2><span class="n">02</span>数据源与三条必须先说清的口径</h2>
+  <p class="section-note">本报告的数字全部由 <code>scripts/competitor_traffic_words.py</code> 计算，AI 只写判断与理由，不改数。</p>
+  <table>
+    <tr><th>项</th><th>值</th></tr>
+    <tr><td>入口子体 / 父体</td><td><code>{{TARGET}}</code> → <code>{{PARENT}}</code></td></tr>
+    <tr><td>变体维度</td><td>{{DIMS}}</td></tr>
+    <tr><td>词数口径</td><td><code>searchTermCount</code>：all {{KW_ALL}} / organic {{KW_ORG}} / advertising {{KW_ADV}}</td></tr>
+    <tr><td>流量口径</td><td>父体 <code>trafficSummary.traffic.total</code>，为全部子体流量汇总，<b>不是单一子体</b></td></tr>
+    <tr><td>排名口径</td><td>父体 <code>ranks[]</code>：<code>or</code>=自然 / <code>sp</code>=SP 广告 / <code>sb</code>=品牌广告 / <code>sbv</code>=品牌视频；<code>totalRank</code> 为全站绝对名次</td></tr>
+    <tr><td>时间窗</td><td><b>近 7 天</b>（接口固定，不支持指定历史日期）</td></tr>
+    <tr><td>最新排名采样时刻</td><td>{{SNAPSHOT_TIME}}（各词条 <code>ranks[].rankTime</code> 的最大值）</td></tr>
+    <tr><td>原始数据</td><td style="word-break:break-all"><code>{{DBX_SOURCE}}</code></td></tr>
+  </table>
+  <div class="quote">
+    <p><b>① 时间窗只有「近 7 天」。</b>该接口不支持指定历史日期，66 天趋势要另用 <code>get_asin_keyword_rank_trends</code>。</p>
+    <p><b>② 总词数 ≠ 能抢。</b>其中 <b>{{BRAND_N}} 个品牌词 / {{BRAND_T}} 流量（{{BRAND_PCT}}）</b>原则上不可抢；<b>{{NEG_N}} 个词 / {{NEG_T}} 流量已被我方否词主动拦住</b>；<b>{{BAN_N}} 个词 / {{BAN_T}} 流量被产品记忆卡禁止项永久排除</b>。</p>
+    <p><b>③ 流量是工具估算的相对值</b>，不是 Amazon 官方搜索量，只能词与词横向比较，不能当绝对搜索量用。</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">03</span>词盘骨架：它靠什么结构吃到这些流量</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="l">自然首页（≤50 名）</div><div class="v">{{ORG_PAGE1}}</div><div class="s">前 10 仅 {{ORG_TOP10}} 词</div></div>
+    <div class="kpi"><div class="l">有 SP 广告位</div><div class="v">{{SP_N}}</div><div class="s">首页 {{SP_PAGE1}} ／ 前 10 {{SP_TOP10}}</div></div>
+    <div class="kpi"><div class="l">SP 词吃掉的流量</div><div class="v">{{SP_TRAFFIC_PCT}}</div><div class="s">{{SP_TRAFFIC}} / {{TRAFFIC_ALL}}</div></div>
+    <div class="kpi"><div class="l">SB / SBV 覆盖</div><div class="v">{{SB_N}} / {{SBV_N}}</div><div class="s">品牌广告 / 品牌视频</div></div>
+    <div class="kpi"><div class="l">单子体覆盖词</div><div class="v">{{ONE_CHILD_N}}</div><div class="s">尾部极长、极分散</div></div>
+  </div>
+  <table>
+    <tr><th>结构维度</th><th class="num">词数</th><th>读法</th></tr>
+    {{STRUCT_ROWS}}
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">04</span>词族结构：宽楦到底是它的主战场还是它的护城河</h2>
+  <table>
+    <tr><th>词族</th><th class="num">词数</th><th class="num">流量</th><th class="num">广告流量</th><th class="num">流量占比</th></tr>
+    {{FAMILY_ROWS}}
+  </table>
+  {{FAMILY_NOTE}}
+</section>
+
+<section>
+  <h2><span class="n">05</span>我方覆盖度（按连续短语口径，不按集合包含）</h2>
+  <p class="section-note">
+    <span class="badge b-exact">已投同形</span> 词完全一致　
+    <span class="badge b-phrase">近形已投</span> 我方有只差 1 个修饰词以内的连续短语　
+    <span class="badge b-narrow">仅长尾变体</span> 我方只有更长的版本　
+    <span class="badge b-weak">仅泛词覆盖</span> 只被 <code>winter boots</code> 这类泛词顺带覆盖　
+    <span class="badge b-none">未投</span> 无任何对应
+  </p>
+  <table class="funnel">
+    <tr><th>状态</th><th class="num">词数</th><th class="num">对标流量</th><th class="num">流量占比</th></tr>
+    {{COVER_ROWS}}
+  </table>
+  {{COVER_NOTE}}
+</section>
+
+<section>
+  <h2><span class="n">06</span>可争取缺口：四层筛之后还剩什么</h2>
+  <p class="section-note">漏斗：① 未真正覆盖 → ② 去品牌词 → ③ 去已被我方否词拦的 → ④ 去「五点未支撑的卖点」栏（当前仅 {{BAN_SCOPE}}）。<br>
+  <b>防滑与防泼水不在此栏</b>：这两族是我方五点明写的卖点（{{ALLOW_SCOPE}}），禁掉会把真实卖点当负资产、把可争取清单算小。<br>
+  <b>耐受词（{{TOL_SCOPE}}）已并入可争取</b>：页面已免责，标 <span class="tag t-tol">需页面免责</span> 的词可投但须先复核免责句在线。</p>
+  <table class="funnel">
+    <tr><th>筛后</th><th class="num">词数</th><th class="num">对标流量</th></tr>
+    {{FUNNEL_ROWS}}
+  </table>
+  <h3 class="sub">6.1 缺口里最该先抢的 {{PICK_N}} 个</h3>
+  {{PICK_TABLE}}
+  <h3 class="sub">6.2 可争取全表（{{CAND_N}} 词）</h3>
+  <div class="scroll">{{CAND_TABLE}}</div>
+  <h3 class="sub">6.3 耐受词：页面已免责，可试投（{{TOL_N}} 词 / {{TOL_T}} 流量；其中进可争取 {{TOL_CAND_N}} 词 / {{TOL_CAND_T}}）</h3>
+  <p class="section-note">{{TOL_NOTE}}<br>
+  口径：<b>可进测试组，不进主推组</b>——主推仍只放五点完全支撑的宽楦 + 保暖 + 防滑词。7 天内看 ACOS 与退货率，两者任一越线即回退为否词。</p>
+  {{TOL_TABLE}}
+  <h3 class="sub">6.4 被「五点未支撑」栏拦下（不是缺口）</h3>
+  <p class="section-note">仅限 {{BAN_SCOPE}}：产品未宣称，硬抢会拉低 CVR 并招差评。<b>防滑 / 防泼水已移出本栏</b>——五点第 4 条 <code>dependable grip across varied surfaces</code>、标题与卖点 3 的 <code>Water Resistant</code> 都是官方卖点，对应词根应计入可争取。<b>waterproof 也已移出本栏</b>，改列 6.3 耐受词。</p>
+  {{BAN_TABLE}}
+</section>
+
+<section>
+  <h2><span class="n">07</span>季节信号：7 日流量增幅（比静态词表更值钱）</h2>
+  <p class="section-note">上升 {{UP_N}} 词 / 下降 {{DOWN_N}} 词 / 持平 {{FLAT_N}} 词。取流量 ≥{{GROWTH_FLOOR}} 的词看极端值。</p>
+  <table>
+    <tr><th>词</th><th class="num">流量</th><th class="num">7 日增幅</th><th>我方状态</th><th>标记</th></tr>
+    {{SEASON_ROWS}}
+  </table>
+  {{SEASON_NOTE}}
+</section>
+
+<section>
+  <h2><span class="n">08</span>TOP 60 流量词全表</h2>
+  <div class="scroll">{{TOP_TABLE}}</div>
+</section>
+
+<section>
+  <h2><span class="n">09</span>宽楦 / 宽头族全表（{{WIDE_N}} 词）</h2>
+  {{WIDE_TABLE}}
+</section>
+
+<section>
+  <h2><span class="n">10</span>被我方否词主动拦下的对标词（TOP 20 / 共 {{NEG_N}} 词）</h2>
+  <p class="section-note">不是遗漏，是主动放弃。这些词有量但我们用 0 单数据否掉了。</p>
+  {{NEG_TABLE}}
+</section>
+
+<section>
+  <h2><span class="n">11</span>结构性判断与建议动作</h2>
+  {{JUDGEMENTS}}
+  <h3 class="sub">11.1 建议动作（编号；未执行，等用户点号）</h3>
+  {{ACTIONS}}
+</section>
+
+<section>
+  <h2><span class="n">12</span>局限与风险</h2>
+  {{RISKS}}
+</section>
+
+<footer>
+  {{CODE}} ｜ 指令 36 · 对标流量词全解 ｜ {{VERSION}} ｜ 生成 {{GENERATED}}（GMT+8）<br>
+  数据源：西柚 MCP <code>get_parent_asin_keywords</code>（近 7 天窗口，最新排名采样 {{SNAPSHOT_TIME}}）　｜　
+  生成器：<code>scripts/competitor_traffic_words.py</code>　｜　明细 CSV：<code>{{CSV_NAME}}</code>
+</footer>
+</div>
+</body>
+</html>

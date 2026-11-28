@@ -1,0 +1,4 @@
+interface:
+  display_name: "Amazon广告直操 6-5-1"
+  short_description: "通过领星 LingXing MCP 执行已批准广告调整并回读验证"
+  default_prompt: "执行已批准的 Amazon 广告调整，先校验身份（sid/profile_id/country）和精确差异，再通过领星 LingXing MCP 写前核对、写入并立即回读。"

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{CODE}} 销售推演计划 · 卖完 {{TARGET}} 件的条件与最大盈利机会</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e5e8ee;--ink:#101828;--ink2:#475467;--muted:#98a2b3;
+--accent:#0f4c81;--red:#c0392b;--grn:#0f7b52;--amber:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.7;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:32px 20px 80px}
+header{border-bottom:2px solid var(--accent);padding-bottom:18px;margin-bottom:24px}
+h1{font-size:24px;margin:0 0 10px;letter-spacing:-.3px}
+.meta{color:var(--muted);font-size:12px;line-height:1.9}
+.meta b{color:var(--ink2);font-weight:600}
+.idline{display:inline-block;background:#eef3f9;color:var(--accent);border-radius:5px;padding:3px 10px;
+font-size:12px;font-weight:650;margin-bottom:10px;letter-spacing:.2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 26px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 6px;letter-spacing:-.2px}
+h2 .n{color:var(--accent);font-weight:700;margin-right:8px}
+h3.sub{font-size:14px;margin:22px 0 8px;font-weight:650}
+.section-note{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+p{margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 4px}
+th{text-align:left;font-weight:600;color:var(--ink2);background:#f8fafc;border-bottom:1px solid var(--line);
+padding:8px 10px;font-size:12px;white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #f1f3f7;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.total td{background:#f8fafc;border-top:2px solid var(--line)}
+tr.hot td{background:#fff7ed}
+tr.ok td{background:#f0fdf6}
+.muted{color:var(--muted)}
+.grn{color:var(--grn);font-weight:650}
+.red{color:var(--red);font-weight:650}
+.amb{color:var(--amber);font-weight:650}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0 6px}
+.kpi{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.kpi .k{font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+.kpi .v{font-size:22px;font-weight:700;margin-top:4px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.box{border-left:3px solid var(--accent);background:#f8fafc;padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0}
+.box.warn{border-color:var(--red);background:#fef6f5}
+.box.good{border-color:var(--grn);background:#f2fbf7}
+.box.amb{border-color:var(--amber);background:#fffbeb}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin-top:14px}
+.card2{border:1px solid var(--line);border-radius:9px;padding:16px 18px;background:#fff}
+.card2.bad{border-top:3px solid var(--red)}
+.card2.good{border-top:3px solid var(--grn)}
+.card2.mid{border-top:3px solid #cbd5e1}
+.card2 h4{margin:0;font-size:14px}
+.card2 .sub{font-size:11.5px;color:var(--muted);margin:3px 0 10px;line-height:1.5}
+.card2 .row{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;color:var(--ink2)}
+.card2 .row.big{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:13px}
+.card2 .row.big b{font-size:16px;font-variant-numeric:tabular-nums}
+ol,ul{margin:8px 0 4px;padding-left:20px}
+li{margin-bottom:7px}
+.calc{background:#fbfcfe;border:1px solid var(--line);border-radius:9px;padding:18px 20px;margin-top:12px}
+.ctrl{display:grid;grid-template-columns:150px 1fr 96px;gap:10px 14px;align-items:center;margin-bottom:10px}
+.ctrl label{font-size:12.5px;color:var(--ink2)}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent)}
+.ctrl .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;font-size:13px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:16px;
+border-top:1px solid var(--line);padding-top:16px}
+.out div{background:#fff;border:1px solid var(--line);border-radius:7px;padding:10px 12px}
+.out .k{font-size:11px;color:var(--muted)}
+.out .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.verdict{margin-top:14px;padding:12px 16px;border-radius:7px;font-size:13px;font-weight:600}
+footer{color:var(--muted);font-size:11.5px;text-align:center;padding-top:20px;line-height:1.9}
+@media(max-width:640px){.ctrl{grid-template-columns:1fr;gap:4px}.ctrl .val{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="idline">{{CODE}} ｜ 指令 30 · 销售推演计划 ｜ 版本 {{VERSION}} ｜ 生成 {{NOW}}（{{TZ}}）</div>
+  <h1>{{CODE}} {{PROD}} · 卖完 {{TARGET}} 件的条件与最大盈利机会</h1>
+  <div class="meta">
+    推演窗口 <b>{{BEGIN}} → {{END}}</b>（{{WINDOW_DAYS}} 天）｜库存 <b>{{STOCK}} 双</b>（可售 {{AVAIL}} + 在途 {{INBOUND}} + 预留 {{RESERVED}}）
+    {{STOCK_NOTE}}<br>
+    对标 <b>{{BENCH_ASIN}}</b>（同窗口 {{COMP}} 双）｜价格基线 <b>${{PRICE_NOW}}</b>（毛利 {{G_NOW}}）｜
+    当前每单广告费 <b>{{CPA_NOW}}</b>（CPC {{CPC_NOW}} ÷ CVR {{CVR_NOW}}）｜店铺 {{STORE}} / {{MARKETPLACE}}
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">结论</span>先说三句话</h2>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="k">最可能卖到</div>
+      <div class="v amb">{{MOST_LIKELY}}</div>
+      <div class="s">{{MOST_LIKELY_NOTE}}</div>
+    </div>
+    <div class="kpi">
+      <div class="k">最大盈利（卖完路径）</div>
+      <div class="v grn">{{BEST_NET}}</div>
+      <div class="s">逐月调价 · {{BEST_QTY}} 双 · 每单广告费 {{CPA_TARGET}}</div>
+    </div>
+    <div class="kpi">
+      <div class="k">现状不改的结果</div>
+      <div class="v red">{{STORE-D_NET}}</div>
+      <div class="s">只卖 {{STORE-D_QTY}} 双，剩 {{STORE-D_LEFT}} 双过季</div>
+    </div>
+  </div>
+
+  <div class="box good">
+    <b>最关键的一条：卖完和赚钱不矛盾，是同一件事——前提是每单广告费低于每双毛利。</b><br>
+    ${{PRICE_TOP}} 时每双毛利 ${{G_TOP}}，只要拿一个订单的广告费 <b>低于 ${{G_TOP}}</b>，卖得越多赚得越多。反过来，现在每单广告费 <b>{{CPA_NOW}}</b>，每卖一单净亏 {{CPA_NOW}} − ${{G_TOP}} = <b>{{GAP_NOW}}</b>，这种情况下<b>加预算是唯一会让亏损翻倍的动作</b>。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">一</span>全局画像：这个品现在是什么状态</h2>
+  <p class="section-note">销售推演不能只看广告。下面六项里任何一项成为瓶颈，广告投再多也白投。</p>
+  <table>
+    <thead><tr><th>维度</th><th>现状</th><th>瓶颈判定</th></tr></thead>
+    <tbody>{{TH_PROFILE}}</tbody>
+  </table>
+  <div class="box amb">
+    <b>这张表决定了推演的主顺序：</b>先看哪一项"再怎么努力也过不去"，那就是真正的上限。本报告把库存、单位经济、需求份额、广告效率四项拆开算，最后才合成净利——<b>不从"广告能花多少钱"倒推销量，那是最常见的错</b>。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">二</span>卖完 {{TARGET}} 件，要同时打开五道闸</h2>
+  <p class="section-note">缺口不在"想不想卖"，而在五个乘数。任何一个不成立，货就卖不完。</p>
+
+  <table>
+    <thead><tr><th>闸门</th><th>必须达到</th><th class="num">现在</th><th class="num">差距</th><th>依据</th></tr></thead>
+    <tbody>{{TH_GATE}}</tbody>
+  </table>
+
+  <div class="box warn" style="margin-top:16px">
+    <b>第①道闸的算法，全篇最硬的一个数。</b>对标品在同样的 {{WINDOW_DAYS}} 天里卖 {{COMP}} 双。我们要卖 {{STOCK}} 双，等于抢到它 <b>{{NEED_RATIO}} 倍的量</b>；而我们上一个完整月的实际相对份额只有 <b>{{OUR_RATIO}} 倍</b>（{{OUR_ORDERS}} 单非 Vine ÷ 对标同期日速）。<b>需要在 {{WINDOW_DAYS}} 天内把相对份额提到 {{RATIO_MULT}} 倍。</b>
+  </div>
+
+  <div class="box">
+    <b>"卖完概率"与"最可能落点"是这么来的：</b>五道闸不是独立事件（效率改善会同时抬高份额和 CVR），所以不能连乘。按"份额能到 {{RATIO_MID}}、每单广告费能压到 {{CPA_TARGET}} 档、在途按期到仓"这一组可行的中间值算，落点集中在 {{MOST_LIKELY}}；要跳到 {{STOCK}} 双，必须份额 {{NEED_RATIO}} <b>且</b> 广告费 ≤{{CPA_TARGET}} <b>且</b> 预算破 {{BUDGET_HIGH}} 三件事同时成立，条件强相关，估 {{P_FULL}}。
+  </div>
+
+  <div class="box">
+    <b>{{OUR_RATIO}} 是在最差的起点上算的，不能直接当上限。</b>{{START_NOTE}}旺季排名若进前 3 页，份额自然抬升——这正是爬坡期必须做的事。所以这道闸的门不是"关着"，是"要求在两个月内从 {{OUR_RATIO}} 爬到 {{NEED_RATIO}}"。<b>能爬多快，取决于评论和第②道闸。</b>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">三</span>真正决定盈亏的只有一个数：每单广告费</h2>
+  <p class="section-note">不要看 ACoS 到没到目标值。ACoS 是比率，会随价格变化骗人；每单广告费是绝对额，直接和每双毛利对撞。</p>
+
+  <table>
+    <thead><tr><th>售价</th><th class="num">每双毛利</th><th class="num">保本 ACoS</th>
+    <th class="num">可承受的最高每单广告费</th><th class="num">CVR {{CVR_NOW}} 时的最高 CPC</th><th class="num">CVR 7% 时的最高 CPC</th></tr></thead>
+    <tbody>{{TH_THRESHOLD}}</tbody>
+  </table>
+
+  <div class="box good">
+    <b>这一张表就是全部决策规则，可以贴在墙上用：</b><br>
+    · <b>每单广告费 &lt; 每双毛利 → 加钱，卖得越多赚得越多。</b><br>
+    · <b>每单广告费 &gt; 每双毛利 → 立刻收，每多一单就多亏一笔。</b><br>
+    现在每单广告费 {{CPA_NOW}}，在 ${{PRICE_NOW}} 下是毛利（${{G_NOW}}）的 {{CPA_MULT_NOW}} 倍。<b>这就是上个月越卖越亏的原因。</b>
+  </div>
+
+  <div class="box good">
+    <b>读这张表能得出一个关键推论：${{PRICE_TOP}} 时，只要 CVR 到 7%，我们现在的 CPC {{CPC_NOW}} 就已经低于上限 {{CPC_CAP_AT7}} 了。</b><br>
+    换句话说——<b>不需要把广告投得更便宜，只需要让进来的人更愿意买。</b>现在每单广告费贵，不是买贵了，是买来的人不买：CVR {{CVR_NOW}} 只有对标品的一半不到。这也解释了为什么加预算没用：钱买到的是点击，不是订单。
+  </div>
+
+  <h3 class="sub">把每单广告费从 {{CPA_NOW}} 压到 {{CPA_TARGET}}，只有两条路</h3>
+  <table>
+    <thead><tr><th>路径</th><th>动作</th><th class="num">现在</th><th class="num">目标</th><th>可行性</th></tr></thead>
+    <tbody>
+      <tr><td><b>A. 降 CPC</b></td><td>砍位置加价、否掉零单词、只留出单词、bid 按"毛利×CVR"倒推</td><td class="num">{{CPC_NOW}}</td><td class="num">{{CPC_TARGET}}</td>
+      <td>{{CPC_FEASIBLE}}</td></tr>
+      <tr><td><b>B. 提 CVR</b></td><td>评论量、主图/A+、价格锚、券面</td><td class="num">{{CVR_NOW}}</td><td class="num">7%</td>
+      <td>{{CVR_FEASIBLE}}</td></tr>
+      <tr class="ok"><td><b>A + B</b></td><td>{{CPC_TARGET}} ÷ 7%</td><td class="num">{{CPA_NOW}}</td><td class="num"><b>{{CPA_AB}}</b></td><td><b>到 {{CPA_TARGET}} 就够，不必两样都做到顶</b></td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:12px;margin-top:6px">注：单看 A 一项（CPC {{CPC_NOW}}→{{CPC_TARGET}}，CVR 不变）就能把每单广告费降到 {{CPA_ONLY_A}}，此时 ${{PRICE_TOP}} 已能盈利——<b>这是最现实的第一目标，不依赖评论增长。</b></p>
+</section>
+
+<section>
+  <h2><span class="n">四</span>价格 × 每单广告费：赚钱方格在哪</h2>
+  <p class="section-note">假设卖完 {{STOCK}} 双（自然单 {{NAT_BASE}} ≈ {{NAT_DAILY}} 双/天），横轴每单广告费，纵轴售价。绿=盈利，红=亏损。</p>
+
+  <table>
+    <thead><tr><th>售价</th><th class="num">每双毛利</th><th class="num">毛利合计</th>
+    <th class="num">{{GRID_A}}</th><th class="num">{{GRID_B}}</th><th class="num">{{GRID_C}}</th><th class="num">{{GRID_D}}</th><th class="num">{{GRID_E}}</th><th class="num">{{GRID_F}}（现状）</th></tr></thead>
+    <tbody>{{TH_GRID}}</tbody>
+  </table>
+
+  <div class="box">
+    <b>读法：从右往左走，每降 {{CPA_STEP}} 就换一片颜色。</b>现状（{{CPA_NOW}}）无论什么价格都是亏的；<b>${{PRICE_TOP}} + {{GRID_D}} 就已转正</b>，${{PRICE_TOP}} + {{GRID_B}} 是 <b>{{GRID_TOP_B}}</b>。同一批货，价格和效率两个乘数叠加，结果差 {{GRID_SPREAD}}。
+  </div>
+
+  <h3 class="sub">自然单假设敏感：它决定要多少钱才卖得完</h3>
+  <p class="section-note">自然单越多，需要的广告费越少。每单广告费按 {{CPA_TARGET}} 计。</p>
+  <table>
+    <thead><tr><th class="num">自然单（{{WINDOW_DAYS}} 天）</th><th class="num">折合每天</th><th class="num">需广告单</th>
+    <th class="num">所需日预算</th><th class="num">广告费合计</th></tr></thead>
+    <tbody>{{TH_NATSENS}}</tbody>
+  </table>
+  <p class="muted" style="font-size:12px">上个月真实自然单只有 {{NAT_ACTUAL}} 双/天（{{NAT_ACTUAL_NOTE}}）。上表最低一档已是它的 {{NAT_MULT}} 倍。<b>{{NAT_BASE}} 不是乐观假设，是最乐观假设</b>——若只到 {{NAT_LOW}}，卖完所需日预算会超过 {{BUDGET_CAP}} 上限。</p>
+
+  <h3 class="sub">峰值月该定多少价：三种弹性的答案</h3>
+  <p class="section-note">峰值月基准量 = 对标 {{PEAK_SALES}} 双 × 份额 {{OUR_RATIO}} ≈ {{PEAK_UNITS}} 双。括号内为当月毛利合计。</p>
+  <table>
+    <thead><tr><th>售价</th><th class="num">每双毛利</th><th class="num">低弹性 e=0.4</th><th class="num">中性 e=1.0</th><th class="num">高弹性 e=1.5</th></tr></thead>
+    <tbody>{{TH_ELASTIC}}</tbody>
+  </table>
+  <p class="muted" style="font-size:12px">{{ELASTIC_NOTE}}</p>
+</section>
+
+<section>
+  <h2><span class="n">五</span>六种打法的总账</h2>
+  <p class="section-note">同一批 {{STOCK}} 双，{{WINDOW_DAYS}} 天，含自然单。净利 = 总毛利 − 广告费。</p>
+
+  <table>
+    <thead><tr><th>打法</th><th class="num">价格</th><th class="num">日预算</th><th class="num">每单广告费</th>
+    <th class="num">广告单</th><th class="num">自然单</th><th class="num">总销量</th>
+    <th class="num">毛利</th><th class="num">广告费</th><th class="num">净利</th></tr></thead>
+    <tbody>{{TH_PLAN}}</tbody>
+  </table>
+
+  <div class="box warn">
+    <b>表里有两行容易混，先说清楚：</b>「上限口径」的 {{CEIL_NET}} 是<b>全期 {{WINDOW_DAYS}} 天都按最高价卖</b>的理论值——现在离峰值月还差一段时间，爬坡期卖不到那个价。真实可执行的是「分阶段执行」的 <b>{{STG_NET}}</b>，两者差 <b>{{CEIL_GAP}}</b>，差额全部来自爬坡与收尾期的低价。<b>对外只引用 {{STG_NET}}，不要引用 {{CEIL_NET}}。</b>
+  </div>
+
+  <h3 class="sub">分阶段执行的逐月明细（销量按对标同期需求比例分配，合计 = 全部库存）</h3>
+  <table>
+    <thead><tr><th>月份</th><th class="num">天数</th><th class="num">售价</th><th class="num">每双毛利</th>
+    <th class="num">销量</th><th class="num">自然单</th><th class="num">广告单</th><th class="num">广告费</th><th class="num">毛利</th></tr></thead>
+    <tbody>{{TH_STAGED}}</tbody>
+  </table>
+  <p class="muted" style="font-size:12px">合计净利 = 毛利 − 广告费 = {{STG_NET}}。这个数才是可执行的，它已经含"爬坡期价格上不去、收尾期必须回落"的代价。</p>
+
+  <div class="cards">
+    <div class="card2 bad">
+      <h4>只加预算</h4>
+      <div class="sub">${{PRICE_NOW}} · {{BUDGET_CAP}}/天 · 每单 {{CPA_NOW}}</div>
+      <div class="row"><span>卖出</span><b>{{STORE-E_QTY}} 双</b></div>
+      <div class="row"><span>广告费</span><b>{{STORE-E_SPEND}}</b></div>
+      <div class="row big"><span>结果</span><b class="red">{{STORE-E_NET}}</b></div>
+      <div class="sub" style="margin-top:8px">多花 {{STORE-E_SPEND}} 广告费，多卖 {{STORE-E_MORE}} 双，多亏 {{DELTA_STORE-E_STORE-D_NET}}。这是最容易犯的错。</div>
+    </div>
+    <div class="card2 good">
+      <h4>价格 + 治广告费</h4>
+      <div class="sub">${{PRICE_CAP_PLAN}} · {{BUDGET_CAP}}/天 · 每单 {{CPA_TARGET}}</div>
+      <div class="row"><span>卖出</span><b>{{CAP_QTY}} 双</b></div>
+      <div class="row"><span>广告费</span><b>{{CAP_SPEND}}</b></div>
+      <div class="row big"><span>结果</span><b class="grn">{{CAP_NET}}</b></div>
+      <div class="sub" style="margin-top:8px">同样 {{BUDGET_CAP}}/天，从 {{STORE-E_NET}} 变成 {{CAP_NET}}。</div>
+    </div>
+    <div class="card2 good">
+      <h4>{{BEST_NAME}}</h4>
+      <div class="sub">{{BEST_SUB}}</div>
+      <div class="row"><span>卖出</span><b>{{BEST_QTY}} 双（{{BEST_SELLOUT}}）</b></div>
+      <div class="row"><span>广告费</span><b>{{BEST_SPEND}}</b></div>
+      <div class="row big"><span>结果</span><b class="grn">{{BEST_NET}}</b></div>
+      <div class="sub" style="margin-top:8px">比「{{BUDGET_CAP}} 上限 + ${{PRICE_CAP_PLAN}}」多花 {{DELTA_BEST_CAP_SPEND}} 广告费，多卖 {{DELTA_BEST_CAP_QTY}} 双、多赚 <b>{{DELTA_BEST_CAP_NET}}</b>。<b>需授权峰值月突破 {{BUDGET_CAP}} 上限。</b></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">六</span>最优路径：四段执行，每段一个可验收的数</h2>
+  <p class="section-note">顺序不能颠倒——先治效率，再提价，再放量。每段都有一个"不达标就退回"的硬条件。</p>
+
+  <table>
+    <thead><tr><th>阶段</th><th>时间</th><th class="num">天数</th><th class="num">售价</th><th class="num">日预算</th>
+    <th class="num">目标每单广告费</th><th>唯一的验收数 / 止损线</th></tr></thead>
+    <tbody>{{TH_PHASE}}</tbody>
+  </table>
+
+  <div class="box warn">
+    <b>先回答一个必然的疑问：一期每单广告费 {{P1_CPA}} 仍然高于 ${{PRICE_NOW}} 的毛利 ${{G_NOW}}，按"高于毛利就停"的规则不是该停吗？</b><br>
+    是，所以一期<b>限死 {{P1_DAYS}} 天、限死 {{T1_SPEND}}</b>。它的目的不是卖货，是<b>用 {{T1_LOSS}} 买到三个数：真实 CPC 能压到多少、CVR 在清完位置加价后是多少、哪些词纯烧钱</b>。这笔钱买的是后面 {{WINDOW_DAYS}} 天的决策依据，不买就是全季瞎打。这是整个方案里唯一被允许的"计划性亏损"，且封顶。
+  </div>
+
+  <div class="box">
+    <b>二期为什么提前提价而不是等峰值月：</b>提价本身会拉低 CVR，必须留出观察窗口测真实弹性，否则峰值月一上来就用错的价，损失最大。<b>止损线在改价前写死，不许事后解释。</b>
+  </div>
+
+  <div class="box amb">
+    <b>峰值月预算突破 {{BUDGET_CAP}} 上限</b>，只在峰值月、只在每单广告费 ≤{{CPA_TARGET}} 时启用。按混合广告费 {{CPA_BLEND}} 计，{{WINDOW_DAYS}} 天累计广告费约 {{BEST_SPEND}}，能买 {{BEST_AD}} 个广告单，加自然单 {{NAT_BASE}} 正好卖完 {{STOCK}} 双。<b>如果效率达不到 {{CPA_TARGET}}，这条路径自动作废，回到「{{BUDGET_CAP}} 上限 + ${{PRICE_CAP_PLAN}}」的 {{CAP_NET}} 方案。</b>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">七</span>比预算更硬的闸：库存</h2>
+  <p class="section-note">系统总库存 {{STOCK}} 双，但可售只有 {{AVAIL}} 双。以下按"在途 {{INBOUND_ETA}} 前到仓、预留释放 {{RELEASE_PCT}}%"推算。</p>
+
+  <table>
+    <thead><tr><th>月份</th><th class="num">期初可用</th><th class="num">当月到仓/释放</th><th class="num">合计可用</th>
+    <th class="num">需求（中位目标）</th><th class="num">实际能卖</th><th class="num">缺口</th><th class="num">断货风险</th></tr></thead>
+    <tbody>{{TH_STOCK}}</tbody>
+  </table>
+
+  <div class="box warn">
+    <b>{{INBOUND}} 双在途是 {{INBOUND_NOTE}}。</b>这是整个计划里唯一查不到、也控制不了的变量。如果在途到不了仓，峰值月就只能卖现存量——<b>那样即使需求、转化、预算全部达标，也卖不完，因为没货。</b>这一项优先级高于所有广告动作。
+  </div>
+
+  <h3 class="sub">卖不完的货怎么处理：不甩卖</h3>
+  <table>
+    <thead><tr><th>剩货</th><th class="num">囤到下一季（仓储 {{STORE_MONTHS}} 个月）</th><th class="num">按 ${{DUMP_PRICE}} 甩</th><th class="num">囤货更省</th></tr></thead>
+    <tbody>{{TH_LEFTOVER}}</tbody>
+  </table>
+  <p class="muted" style="font-size:12px">仓储按 {{STORE_FEE}}/双/月估。{{SEASONAL_NOTE}} 所以<b>"没卖完"不等于"亏了"，甩卖才是真的亏。</b></p>
+</section>
+
+<section>
+  <h2><span class="n">八</span>接下来要做的六件事</h2>
+  <ol>{{ACT_LIST}}</ol>
+</section>
+
+<section>
+  <h2><span class="n">九</span>自己调：拖动四个参数看结果</h2>
+  <p class="section-note"><b>注意口径：这里按"全程一个价"算，是上限值</b>（真实执行是逐月调价，见第六节，可执行结果 {{STG_NET}}）。把每单广告费拖回 {{CPA_NOW}}，就能看到现状为什么亏。</p>
+
+  <div class="calc">
+    <div class="ctrl"><label>售价（全程单一价，美元）</label><input type="range" id="p" min="{{SLIDER_P_MIN}}" max="{{SLIDER_P_MAX}}" step="0.01" value="{{SLIDER_P_DEF}}"><span class="val" id="pv">—</span></div>
+    <div class="ctrl"><label>每单广告费（美元）</label><input type="range" id="cpa" min="8" max="{{SLIDER_CPA_MAX}}" step="1" value="{{SLIDER_CPA_DEF}}"><span class="val" id="cpav">—</span></div>
+    <div class="ctrl"><label>日预算（美元）</label><input type="range" id="b" min="40" max="{{SLIDER_B_MAX}}" step="10" value="{{SLIDER_B_DEF}}"><span class="val" id="bv">—</span></div>
+    <div class="ctrl"><label>自然单（{{WINDOW_DAYS}} 天，双）</label><input type="range" id="nat" min="0" max="{{SLIDER_NAT_MAX}}" step="10" value="{{SLIDER_NAT_DEF}}"><span class="val" id="natv">—</span></div>
+
+    <div class="out">
+      <div><div class="k">总销量</div><div class="v" id="oq">—</div></div>
+      <div><div class="k">每双毛利</div><div class="v" id="og">—</div></div>
+      <div><div class="k">毛利合计</div><div class="v" id="ogr">—</div></div>
+      <div><div class="k">广告费</div><div class="v" id="osp">—</div></div>
+      <div><div class="k">净利</div><div class="v" id="on">—</div></div>
+      <div><div class="k">剩货</div><div class="v" id="ol">—</div></div>
+      <div style="border-left:1px dashed #d8dee6;padding-left:14px"><div class="k">分阶段执行（对照）</div><div class="v" style="font-size:19px;color:#0f7b52">{{STG_NET}}</div></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+</section>
+
+<footer>
+  数据来源：{{SOURCES}}<br>
+  单位经济：到岸 ${{LAND}} + FBA ${{FBA}} + 佣金 {{COMM_PCT}}｜生成 {{NOW}}｜本报告所有数字由 `scripts/sales_projection.py` 现算，改参数重算即更新
+</footer>
+
+</div>
+
+<script>
+var STOCK={{STOCK_RAW}}, DAYS={{WINDOW_DAYS_RAW}}, LAND={{LAND_RAW}}, FBA={{FBA_RAW}}, COMM={{COMM_RAW}};
+var ids=['p','cpa','b','nat'];
+function money(x){return (x<0?'−$':'+$')+Math.abs(Math.round(x)).toLocaleString();}
+function fmt(x){return '$'+Math.round(x).toLocaleString();}
+function calc(){
+  var p=+document.getElementById('p').value,
+      cpa=+document.getElementById('cpa').value,
+      b=+document.getElementById('b').value,
+      nat=+document.getElementById('nat').value;
+  document.getElementById('pv').textContent='$'+p.toFixed(2);
+  document.getElementById('cpav').textContent='$'+cpa;
+  document.getElementById('bv').textContent='$'+b;
+  document.getElementById('natv').textContent=nat;
+
+  var g=p*(1-COMM)-FBA-LAND;
+  var ad=Math.min(b*DAYS/cpa, Math.max(0,STOCK-nat));
+  var qty=ad+nat, gross=qty*g, spend=ad*cpa, net=gross-spend, left=STOCK-qty;
+  var perCon = qty>0 ? net/qty : g;
+
+  document.getElementById('oq').textContent=Math.round(qty).toLocaleString()+' 双';
+  document.getElementById('og').textContent='$'+g.toFixed(2);
+  document.getElementById('ogr').textContent=fmt(gross);
+  document.getElementById('osp').textContent=fmt(spend);
+  var on=document.getElementById('on');
+  on.textContent=money(net); on.style.color = net>=0 ? '#0f7b52' : '#c0392b';
+  document.getElementById('ol').textContent=Math.round(left).toLocaleString()+' 双';
+
+  var v=document.getElementById('verdict'), msg='', bg='', col='';
+  if(g-cpa<0){
+    msg='⚠ 每单广告费 $'+cpa+' 高于每双毛利 $'+g.toFixed(2)+'，<b>每卖一单净亏 $'+(cpa-g).toFixed(2)+'</b>。这种情况下加预算＝扩大亏损，必须先把广告费压到 $'+g.toFixed(2)+' 以下。';
+    bg='#fef6f5'; col='#c0392b';
+  } else if(net<0){
+    msg='每单广告费已低于毛利（边际 +$'+(g-cpa).toFixed(2)+'），但自然单太少，广告费总额压过了毛利。需要提价或提自然单。';
+    bg='#fffbeb'; col='#b45309';
+  } else if(qty>=STOCK*0.98){
+    msg='✓ 能卖完 '+Math.round(qty).toLocaleString()+' 双，净利 '+money(net)+'，每双净赚 $'+perCon.toFixed(2)+'。这是目标状态。';
+    bg='#f2fbf7'; col='#0f7b52';
+  } else {
+    msg='边际为正（每单赚 $'+(g-cpa).toFixed(2)+'），卖 '+Math.round(qty).toLocaleString()+' 双、净利 '+money(net)+'，剩 '+Math.round(left).toLocaleString()+' 双。剩余部分建议囤到下一季，不甩卖。';
+    bg='#f8fafc'; col='#0f4c81';
+  }
+  v.innerHTML=msg; v.style.background=bg; v.style.color=col;
+}
+ids.forEach(function(i){
+  var el=document.getElementById(i);
+  if(!el) return;
+  el.addEventListener('input',calc);
+  el.addEventListener('change',calc);
+});
+calc();
+</script>
+</body>
+</html>

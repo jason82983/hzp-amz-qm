@@ -1,0 +1,45 @@
+(35) → (36) 逐版差异
+生成时间：2026-11-22 01:40
+触发：用户「广告组不要动它，不要开和关，一直保持开关，写到 skill 651 里，锁死」
+      用户「要开关，只开关投放的关键词等对象，或，活动开关，广告组永远是开着的」
+
+一、新增规则（最高优先、跨产品跨店铺、无例外）
+- 广告组（adGroup）层级永不开关，始终保持 enabled。
+- 可开关对象只有两级：① 活动 campaign（put_campaigns_sp，state 只收 ENABLED/PAUSED）；② 投放对象 target/keyword（put_targets_sp）。
+- put_adGroups_sp 只允许改 defaultBid（组基础竞价），禁传 state，禁传 name。
+
+二、三条理由
+1. 组是结构容器，关组会让组内全部关键词与商品位一起退出，之后无法回答「是哪个词不出单」。
+2. 组状态写入亚马逊后极易被同步覆盖：2026-11-21 实测 14 个组逐条回 SUCCESS/PAUSED 且回执带 retailerScope=AMAZON，次日用户看到仍 enabled。属「回成功但没落地」。
+3. 关组会打断词级历史数据，判定窗口（≥30 击）清零。
+
+三、正确做法
+- 收窄投放：只关词，组保持 enabled；组内词全关＝空组，空组不产生花费，保住组结构。
+- 停整条活动：put_campaigns_sp 把活动 state 置 PAUSED，不用关组代替。
+- 调组价：put_adGroups_sp 只传 {adGroupId, defaultBid}。
+
+四、SKILL.md 同步改动
+1. 工具选择优先级新增第 8 条「广告组层级永不开关」（含规则原文、两级开关表、三条理由、正确做法）。
+2. 禁止清单措辞：原「启停活动与广告组」→「启停活动、改广告组状态（组永不开关）」。
+3. 工具映射表：「改广告组：默认竞价／名称／状态」→「改广告组：仅 defaultBid，禁传 state、禁传 name」。
+4. 优麦云 SKU 章节第 4 条：停活动走 put_campaigns_sp，「不要试图用 put_adGroups_sp 关组」。
+
+五、新增附录 B（六节）
+B1 规则原文与效力 / B2 可操作层级表 / B3 三条理由 / B4 正确做法 / B5 当日落地范例 / B6 选词判据。
+
+六、B6 选词判据（同日确立，供后续复用）
+ABA 实测（US，2026-11-08~11-14）词族点击 CVR：
+- snow boots 词族：mens snow boots 14.55% / snow boots men 13.11% / snow boots for men 10.39%
+- winter boots 词族：winter boots for men 8.19%
+- shoes 词族：winter shoes for men 1.99% / mens winter shoes 1.64%
+- insulated：insulated boots for men 1.92%
+- work：winter work boots for men 1.86%
+结论：同一产品在 shoes/insulated/work 词族的转化能力只有 snow boots 词族的 1/7。
+30 天 A 层印证：42 个徒步/户外词约 $60、0 单；唯一出单次 mens snow boots（CVR 14.55%，ACoS 11%）。
+
+七、当日落地（C2 三条 A 层活动）
+- 14 个广告组恢复 enabled（此前误停，按新规立即回滚）。
+- 关闭关键词 70 个（三批，全部 SUCCESS）。
+- 新增 mens snow boots waterproof（bid 0.55，targetId 900000000000041）。
+- 活动改预算+改名 3 条：A-01 $16／A-02 $10／A-03 $8，合计 $34。
+- 最终在投 8 词，广告组 104 条全部 enabled，活动名括号与实际词数一致。
