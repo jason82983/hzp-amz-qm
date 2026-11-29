@@ -26,7 +26,7 @@ README = u"""# {code} 竞品数据（`09_广告日志/05 竞品数据`）
 
 > 本目录是 **{code} 所有竞品数据的唯一存放处**。AI 抓取、导出的任何竞品原始数据与对标分析，
 > 一律落在这里，不再散落到 `05_分析源数据` 或临时目录。
-> 规则源：`C:\\Users\\qmhzp\\.workbuddy\\skills\\hzp-amz-wb-6-5-1-advertising-direct-operation\\SKILL.md`
+> 规则源：`{SKILL_ROOT}/SKILL.md`
 > 「竞品数据统一归档」段。全产品同一结构，**禁止在产品内另立格式或改目录名**。
 
 - 产品代码：**{code}**　产品简称：{name}　店铺：{store}
