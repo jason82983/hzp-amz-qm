@@ -482,7 +482,7 @@ footer{color:var(--sub);font-size:12px;margin-top:24px;line-height:1.8}
 数据源：ERP SQL Server（`Amazon` 库）`dbo.PickPwKView` 当前快照 + `dbo.PickPwKRankLog` 历史快照，
 按 `ProId={{PRO_ID}}`、`AmzSiteNo={{SITE}}` 过滤。<br>
 本报告只读，未修改任何广告、竞价、预算或 Listing。排名为亚马逊搜索结果自然位名次，0 表示该词当前无自然排名。<br>
-生成脚本：`hzp-amz-wb-6-5-1-advertising-direct-operation/scripts/rank_monitor.py`（指令 27）·
+生成脚本：`hzp-amz-wb-651/scripts/rank_monitor.py`（指令 27）·
 数据源存档：`数据源/{{STEM}}/`
 </footer>
 </div></body></html>

@@ -38,12 +38,12 @@
 
 ```bash
 git clone https://github.com/jason82983/hzp-amz-qm.git \
-  ~/.workbuddy/skills/hzp-amz-wb-6-5-1-advertising-direct-operation
+  ~/.workbuddy/skills/hzp-amz-wb-651
 
 pip install openpyxl
 ```
 
-Windows 技能目录为 `%USERPROFILE%\.workbuddy\skills\`。目录名保持 `hzp-amz-wb-6-5-1-advertising-direct-operation`，与 `SKILL.md` 的 `name` 一致，否则不会被加载。
+Windows 技能目录为 `%USERPROFILE%\.workbuddy\skills\`。目录名保持 `hzp-amz-wb-651`，与 `SKILL.md` 的 `name` 一致，否则不会被加载。
 
 ### 第 2 步：建根目录骨架
 

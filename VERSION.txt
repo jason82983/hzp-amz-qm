@@ -1,4 +1,4 @@
-name: hzp-amz-wb-6-5-1-advertising-direct-operation
+name: hzp-amz-wb-651
 version: 2.32.0
 layout: rules + report templates + config schema (no products, no stores)
 products: none (user supplies own product folders; run scripts/bootstrap_local.py)
