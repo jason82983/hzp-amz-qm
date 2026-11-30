@@ -1032,7 +1032,7 @@ def render_search_term_section(terms: dict | None, heading: str, ad_spend: float
     return (
         '<section class="section">\n'
         f"  <h2>{heading}</h2>\n"
-        '  <p class="section-note">搜索词取自领星 `ad_campaign_search_term_report`，按搜索词文本合并'
+        '  <p class="section-note">搜索词取自搜索词报表（以领星 `ad_campaign_search_term_report` 为口径基准），按搜索词文本合并'
         '（同一搜索词在不同投放对象下的多行相加），只统计能归因到具体搜索词的曝光与点击。'
         + (f"报表内完全重复的行已去重 {terms.get('dup_rows', 0)} 行。" if terms.get("dup_rows") else "")
         + "出单词＝广告订单 &gt; 0；未出单词＝有花费或点击但 0 单；零点击词单列。"
@@ -1332,7 +1332,7 @@ def render(args, merged: dict, product: dict, daily: dict[str, dict], ad_days: l
         daily_section = ""
 
     method_note = (
-        f"广告数据取自领星 `ad_campaign_report`（{', '.join(ad_days) or '未标注日期'}），"
+        f"广告数据取自活动报表 `ad_campaign_report` 口径（{', '.join(ad_days) or '未标注日期'}），"
         "按活动 ID 去重后汇总；花费字段为 `spends`，比率按分子分母先汇总再计算。"
         "产品数据取自 `query_product_performance_asin_lists` 父 ASIN 汇总，"
         "自然订单 = 总订单 − 广告归因订单，TACOS = 广告花费 ÷ 产品总销售额。"
@@ -1351,9 +1351,14 @@ def render(args, merged: dict, product: dict, daily: dict[str, dict], ad_days: l
         "DATE_MODE": args.date_mode,
         "DATA_DATE": args.date_label,
         "GENERATED_AT": f"{datetime.now():%Y-%m-%d %H:%M:%S} ({args.timezone_label})",
-        "AD_SOURCE_NOTE": f"领星 ad_campaign_report · {args.scope_label}",
+        "AD_SOURCE_NOTE": (
+            f"{args.source_label} ad_campaign_report · {args.scope_label}"
+            if args.source_label else f"领星 ad_campaign_report · {args.scope_label}"
+        ),
         "PRODUCT_SOURCE_NOTE": (
-            f"领星 query_product_performance_asin_lists · 父体 {args.parent_asin or '未提供'}"
+            (f"{args.source_label} query_product_performance_asin_lists · 父体 {args.parent_asin or '未提供'}"
+             if args.source_label else
+             f"领星 query_product_performance_asin_lists · 父体 {args.parent_asin or '未提供'}")
             if product["days"] else "未取得（自然单与 TACOS 置空）"
         ),
         "HEADLINE": headline,
@@ -1550,6 +1555,10 @@ def main() -> int:
         help="ad_campaign_search_term_report 返回体/行数组/{\"summary\",\"rows\"}，用于出单搜索词章节",
     )
     parser.add_argument("--scope-label", default="全部组合")
+    parser.add_argument(
+        "--source-label", default="",
+        help="数据源名称覆盖（如 SellerSpace）。留空时沿用「领星」文案；"
+             "仅用于领星不可用、改用其他同口径取数通道时，保证报告页头不虚标来源。")
     parser.add_argument("--template", type=Path, default=DEFAULT_TEMPLATE)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--product-root", type=Path)
