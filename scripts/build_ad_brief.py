@@ -69,6 +69,29 @@ def check_template(template_text: str, path: Path) -> None:
         raise ValueError(f"模板结构不完整，缺少占位符：{missing}（模板 {path}）")
 
 
+# ---------------------------------------------------------------- 文本渲染
+_MD_BOLD = re.compile(r"\*\*(.+?)\*\*", re.S)
+_MD_CODE = re.compile(r"`([^`]+)`")
+
+
+def plain(text) -> str:
+    """把 Markdown 记号去掉，留给 HTML 属性（title 里不能放标签）。"""
+    out = _MD_BOLD.sub(r"\1", str(text or ""))
+    return _MD_CODE.sub(r"\1", out)
+
+
+def rich(text) -> str:
+    """结论文本里的 **粗体** 与 `代码` 转成模板认的 <b> / <code>。
+
+    模板只渲染 HTML，不解析 Markdown；不转换会让 ** 与反引号原样出现在页面上。
+    已有 <b> 标签不受影响（本函数只处理成对星号与成对反引号）。
+    """
+    if not text:
+        return "" if text is None else str(text)
+    out = _MD_BOLD.sub(r"<b>\1</b>", str(text))
+    return _MD_CODE.sub(r"<code>\1</code>", out)
+
+
 # ---------------------------------------------------------------- 数值工具
 def num(value) -> float:
     if value is None or value == "":
@@ -590,7 +613,7 @@ def render_price_section(records: list[dict], segments: list[dict], heading: str
             if lb not in short_labels:
                 short_labels.append(lb)
         discount_txt = "；".join(short_labels) if short_labels else "—"
-        d_tip = html_lib.escape("；".join(raw_discounts), quote=True) if raw_discounts else ""
+        d_tip = html_lib.escape(plain("；".join(raw_discounts)), quote=True) if raw_discounts else ""
         profit_cells = ""
         if has_profit:
             pu = item.get("profit_unit")
@@ -721,9 +744,9 @@ def render_price_section(records: list[dict], segments: list[dict], heading: str
         "<tr>"
         f'<td>{r["date"]}</td>'
         f'<td>{money(r["price"])}</td>'
-        f'<td style="text-align:left;white-space:normal">{r["discount"]}</td>'
+        f'<td style="text-align:left;white-space:normal">{rich(r["discount"])}</td>'
         f'<td class="num">{money(r["payable"]) if r["payable"] is not None else "—"}</td>'
-        f'<td style="text-align:left;white-space:normal;color:#8190a3">{r["reason"] or "—"}</td>'
+        f'<td style="text-align:left;white-space:normal;color:#8190a3">{rich(r["reason"]) or "—"}</td>'
         "</tr>"
         for r in records
     )
@@ -1032,13 +1055,13 @@ def render_search_term_section(terms: dict | None, heading: str, ad_spend: float
     return (
         '<section class="section">\n'
         f"  <h2>{heading}</h2>\n"
-        '  <p class="section-note">搜索词取自搜索词报表（以领星 `ad_campaign_search_term_report` 为口径基准），按搜索词文本合并'
+        '  <p class="section-note">搜索词取自搜索词报表（以领星 <code>ad_campaign_search_term_report</code> 为口径基准），按搜索词文本合并'
         '（同一搜索词在不同投放对象下的多行相加），只统计能归因到具体搜索词的曝光与点击。'
         + (f"报表内完全重复的行已去重 {terms.get('dup_rows', 0)} 行。" if terms.get("dup_rows") else "")
         + "出单词＝广告订单 &gt; 0；未出单词＝有花费或点击但 0 单；零点击词单列。"
-        "「投放对象」为接口 `ads_object` 原值映射：`target` 显示「综合」——接口把自动定位"
+        "「投放对象」为接口 <code>ads_object</code> 原值映射：<code>target</code> 显示「综合」——接口把自动定位"
         "（紧密/宽泛/同类/关联）与 ASIN 定投、品类定投同归为 Product Targeting，本报表内无法再拆分，"
-        "故统一显示「综合」，不按单一来源命名；`keyword` 显示「关键词」。</p>\n"
+        "故统一显示「综合」，不按单一来源命名；<code>keyword</code> 显示「关键词」。</p>\n"
         f'  <div class="kpis kpis-6">{cards}</div>\n'
         + deal_table
         + nd_table
@@ -1250,7 +1273,7 @@ def render(args, merged: dict, product: dict, daily: dict[str, dict], ad_days: l
                     d_label, d_full = discount_label(prec["discount"])
                     pay_txt = money(payable) if payable is not None else "未知"
                     tip = html_lib.escape(
-                        f'原价 ${prec["price"]:.2f}；优惠 {d_full}；实付 {pay_txt}', quote=True
+                        plain(f'原价 ${prec["price"]:.2f}；优惠 {d_full}；实付 {pay_txt}'), quote=True
                     )
                     style = ' style="font-weight:600"' if is_change else ""
                     price_cells = (
@@ -1341,7 +1364,7 @@ def render(args, merged: dict, product: dict, daily: dict[str, dict], ad_days: l
 
     if not gaps:
         gaps = ["无重大缺口。"]
-    gap_html = "".join(f"<li>{item}</li>" for item in gaps)
+    gap_html = "".join(f"<li>{rich(item)}</li>" for item in gaps)
 
     values = {
         "PRODUCT_CODE": args.product_code,
@@ -1361,13 +1384,13 @@ def render(args, merged: dict, product: dict, daily: dict[str, dict], ad_days: l
              f"领星 query_product_performance_asin_lists · 父体 {args.parent_asin or '未提供'}")
             if product["days"] else "未取得（自然单与 TACOS 置空）"
         ),
-        "HEADLINE": headline,
+        "HEADLINE": rich(headline),
         "PRICE_SECTION": price_section,
         "PLACEMENT_SECTION": placement_section,
         "SEARCH_TERM_SECTION": search_section,
         "DAILY_SECTION": daily_section,
         "GAP_SECTION_TITLE": gap_heading,
-        "METHOD_NOTE": method_note,
+        "METHOD_NOTE": rich(method_note),
         "GAP_ROWS": gap_html,
         **k,
         **o,
@@ -1662,7 +1685,14 @@ def main() -> int:
             f"本报告的自然单与广告单占比**按活动报表口径**计算（自然单 = 总单 − 活动报表广告单），"
             f"若改用产品表现口径，自然单会相差 {abs(merged['totals']['orders'] - product['ad_order_quantity']):.0f} 单；两值并列，不对平。"
         )
-    if product["days"] and abs(product["ad_spend"] - merged["totals"]["spends"]) >= 1:
+    if product["days"] and product["ad_spend"] <= 0 < merged["totals"]["spends"]:
+        # 领星产品表现有时不回 `spend` 字段（回 0/null）。此时「产品表现 $0.00」不是真实花费，
+        # 若照旧写成「花费口径差异」，会被误读成「产品侧没花钱」——只说明缺字段，不做对平。
+        gaps.append(
+            "产品表现未返回广告花费字段（`spend` 为空/0），**广告花费一律以活动报表 "
+            f"{money(merged['totals']['spends'])} 为准**，两侧不对平；这不代表产品侧没有广告花费。"
+        )
+    elif product["days"] and abs(product["ad_spend"] - merged["totals"]["spends"]) >= 1:
         gaps.append(
             f"广告花费口径差异：活动报表 {money(merged['totals']['spends'])}、产品表现 {money(product['ad_spend'])}。"
         )
